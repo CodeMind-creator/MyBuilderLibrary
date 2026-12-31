@@ -1,0 +1,1717 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My Builder Library</title>
+<meta name="claude:search" content="Working mockup of a personal block library and drag-and-drop page builder, laid out like a desktop CAD app: file panel, ribbon, canvas, timeline. Drag blocks onto a page, edit them, read the generated React code, export numbered versions to a simulated Google Drive folder, and search a catalogue. A self-running demo with a moving cursor shows the whole path. Light grey with teal. Also: website builder, component library.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#141f30);--chrome:light-dark(#e9ecec,#1b2739);--chrome2:light-dark(#d7dcdc,#101a29);--desk:light-dark(#fbfcfc,#0c1420);--gridline:light-dark(#e6ebeb,#152132);
+  --ink:light-dark(#142033,#edf2f7);--soft:light-dark(#4b596b,#aab8c9);--line:light-dark(#c5cdcf,#33435b);
+  --teal:#35897f;--btn:#27736a;--tealtext:light-dark(#1f675e,#7fd0c5);--tealbg:light-dark(#d9eeea,#17403d);
+  --navy:#142033;--bad:light-dark(#b3261e,#ff9d90);--badbg:light-dark(#fcebe8,#47201b)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--chrome);color:var(--ink);font:16px/1.5 "Avenir Next","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;overflow:clip}
+h1,h2,h3,p,ul,ol,dl,dd,pre{margin:0;padding:0}
+ul,ol{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+select{cursor:pointer}select option{background:var(--bg);color:var(--ink)}
+a{color:var(--tealtext)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:1px}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round;stroke-linejoin:round;flex:none}
+small,.small{font-size:14px;line-height:1.45}
+.soft{color:var(--soft)}
+code{font:13px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 15px;border-radius:7px;font-weight:600;font-size:15px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:center}
+.btn:hover{border-color:var(--teal)}
+.btn.go{background:var(--btn);border-color:var(--btn);color:#fff}
+.btn.go:hover{filter:brightness(1.12)}
+.btn:disabled,.ic:disabled,.big:disabled{opacity:.4;cursor:not-allowed}
+.ic{width:44px;height:44px;border-radius:7px;display:inline-grid;place-items:center;flex:none}
+.ic:hover:not(:disabled){background:var(--tealbg)}
+.ic[aria-pressed=true],.ic[aria-expanded=true]{background:var(--tealbg);color:var(--tealtext)}
+
+/* frame */
+.app{height:100%;display:grid;grid-template-columns:288px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+.app.shut{grid-template-columns:minmax(0,1fr)}
+.data{grid-row:1/5;background:var(--chrome);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.shut .data{display:none}
+.strip{display:flex;align-items:stretch;background:var(--chrome2);height:46px}
+.strip>*{flex:none}
+.ribbon{background:var(--chrome);border-bottom:1px solid var(--line);display:flex}
+.work{position:relative;display:flex;flex-direction:column;background:var(--desk);overflow:hidden}
+.foot{background:var(--chrome);border-top:1px solid var(--line)}
+
+/* data panel */
+.dh{display:flex;align-items:center;height:46px;padding-left:12px;border-bottom:1px solid var(--line);flex:none}
+.dh h1{font-size:15px;line-height:1.15;font-weight:700;flex:1;display:flex;align-items:center;gap:8px}
+.dh h1 svg{width:22px;height:22px;flex:none}
+.dh .ic{width:40px}
+.dt{display:grid;grid-template-columns:1fr 1fr;margin:10px 12px 8px;border:1px solid var(--line);border-radius:6px;overflow:hidden;flex:none}
+.dt button{min-height:44px;font-weight:600;font-size:15px}
+.dt button[aria-pressed=true]{background:var(--bg);box-shadow:inset 0 -3px var(--teal)}
+.dt button+button{border-left:1px solid var(--line)}
+.da{display:flex;gap:8px;padding:0 12px;flex:none}.da .btn{flex:1;padding:0 8px}
+.df{margin:8px 12px 0;flex:none}
+.df input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:0 12px}
+.crumb{display:flex;align-items:center;font-size:15px;font-weight:600;padding:2px 12px 2px 4px;flex:none}
+.crumb span{overflow-wrap:anywhere}
+.crumb .n{margin-left:auto;font-weight:400;font-size:14px;color:var(--soft);flex:none}
+.list{flex:1;overflow:auto;padding:2px 10px 14px;display:grid;gap:6px;align-content:start}
+.cd{position:relative;display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:0 10px;background:var(--bg);border-radius:7px;padding:8px;border:1px solid transparent}
+.cd:hover{border-color:var(--line)}
+.cd.on{border:2px solid var(--teal);padding:7px}
+.cd .op{grid-column:1/4;display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;align-items:start;min-height:44px}
+.cd .op b{display:block;font-size:15px;line-height:1.25}
+.cd .op small{color:var(--soft);display:block;font-size:13px}
+.cd .st{grid-column:2}.cd .vr{grid-column:3}
+.cd select{min-height:34px;border:1px solid var(--line);border-radius:17px;background:var(--bg);font-size:14px;padding:0 6px 0 10px;max-width:100%}
+.cd .vr select{border-radius:5px;padding:0 2px 0 6px}
+.cd .thumb{width:62px;height:62px;border-radius:4px;overflow:hidden;margin-bottom:-26px;position:relative}
+.mini{height:62px;background:#fff;padding:4px;display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 0 0 1px #14203322}
+.mini i{background:#9fc9c3;flex:2}
+.mini i.nav,.mini i.footer{background:#142033;flex:.7}.mini i.hero{background:#35897f;flex:4}.mini i.signup{background:#4d6f8f}.mini i.gallery{background:#6b9db0;flex:3}.mini i.quote{background:#2a4a6b}
+.spin{position:absolute;inset:0;display:grid;place-items:center;background:#ffffffc4}
+.spin::after{content:"";width:28px;height:28px;border-radius:50%;border:3px solid #35897f40;border-top-color:#27736a;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.fold{display:flex;align-items:center;gap:10px;min-height:52px;background:var(--bg);border-radius:7px;padding:6px 12px;text-align:left;font-weight:600;border:1px solid transparent}
+.fold:hover{border-color:var(--teal)}.fold small{margin-left:auto;font-weight:400;color:var(--soft)}
+.list h2{font-size:14px;color:var(--soft);font-weight:600;padding:8px 2px 0}
+.li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:10px;text-align:left;align-items:center;background:var(--bg);border-radius:7px;padding:6px 8px;border:2px solid transparent}
+.li:hover{border-color:var(--line)}.li[aria-pressed=true]{border-color:var(--teal)}
+.li b{display:block;font-size:15px;line-height:1.25}.li small{font-size:13px;color:var(--soft)}
+
+/* top strip */
+.strip .ic{height:46px;border-radius:0}
+.tabs{flex:1!important;display:flex;overflow-x:auto;scrollbar-width:none;padding-left:6px}
+.tab{flex:0 1 230px;min-width:128px;display:flex;align-items:center;border-right:1px solid var(--line);color:var(--soft)}
+.tab button:first-child{flex:1;height:46px;padding-left:12px;font-size:14px;font-weight:600;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab.on{background:var(--chrome);color:var(--ink);box-shadow:inset 0 3px var(--teal)}
+.tab .ic{width:36px}
+.sync{position:relative}.sync::after{content:"";position:absolute;right:9px;bottom:10px;width:10px;height:10px;border-radius:50%;background:var(--teal);border:2px solid var(--chrome2)}
+.sync.warn::after{background:#d63a22}.sync.off::after{background:var(--soft)}
+.me{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:700;border:1px solid #ffffff50}
+
+/* ribbon */
+.ws{flex:none;width:124px;margin:12px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-weight:700;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px}
+.ws:hover{border-color:var(--teal)}.ws svg{transform:rotate(90deg);width:15px}
+.rb{flex:1;display:flex;flex-direction:column}
+.rt{display:flex;overflow-x:auto;scrollbar-width:none}
+.rt button{flex:none;min-height:38px;padding:0 16px;font-size:15px;font-weight:600;color:var(--soft);border-bottom:3px solid transparent}
+.rt button[aria-pressed=true]{color:var(--tealtext);border-color:var(--teal)}
+.rg{display:flex;overflow-x:auto;scrollbar-width:thin;padding-bottom:4px}
+.gp{flex:none;border-right:1px solid var(--line);padding:4px 4px 0;display:flex;flex-direction:column}
+.gp:last-child{border:0}
+.gp>div{display:flex}
+.gp>p{font-size:13px;line-height:18px;text-align:center;color:var(--soft)}
+.big{min-width:54px;min-height:62px;padding:4px 4px;border-radius:6px;display:grid;justify-items:center;align-content:center;gap:3px;font-size:13px;line-height:1.15;font-weight:500;white-space:nowrap}
+.big:hover:not(:disabled){background:var(--tealbg)}
+.big>svg.i{width:32px;height:32px;stroke-width:1.300;stroke:var(--ink);fill:var(--tealbg)}
+.big>svg:not(.i){width:46px;height:32px;border-radius:3px;box-shadow:0 0 0 1px #14203330;pointer-events:none}
+.big[data-chip]{cursor:grab;touch-action:pan-x;user-select:none;-webkit-user-select:none}
+
+/* canvas */
+.wrap{flex:1;position:relative;display:flex;flex-direction:column;min-height:0}
+.stage{flex:1;overflow:auto;padding-bottom:90px;background:var(--desk);background-image:repeating-linear-gradient(30deg,var(--gridline) 0 1px,transparent 1px 56px),repeating-linear-gradient(-30deg,var(--gridline) 0 1px,transparent 1px 56px)}
+.sheet{position:relative;margin-inline:auto;background:#fff;box-shadow:0 0 0 1px #14203330,0 18px 40px -16px #14203366}
+.sheet.phone{border-radius:22px;overflow:clip;box-shadow:0 0 0 8px #142033}
+.bk{position:relative}
+.edit .bk{cursor:pointer}
+.edit .bk:hover{box-shadow:0 0 0 2px #35897f;z-index:1}
+.bk.sel{box-shadow:0 0 0 4px #27736a!important;z-index:2}
+.bk.lift{opacity:.35}
+.bk .off{display:block;padding:9px 16px;font-size:15px;color:#3f4d60;background:#eef2f2;border-block:1px dashed #8b9ea3}
+.tool{position:absolute;top:6px;right:6px;z-index:3;display:none;background:#142033;color:#fff;border-radius:9px;padding:2px;box-shadow:0 6px 16px #0004;zoom:var(--iz)}
+.bk.sel .tool{display:flex}
+.tool .ic:hover:not(:disabled){background:#2c3f5d}
+.tool :focus-visible{outline-color:#fff;outline-offset:-3px}
+.grab{cursor:grab;touch-action:none}
+.dropline{position:fixed;height:6px;margin-top:-3px;border-radius:3px;background:#27736a;box-shadow:0 0 0 2px #fff;z-index:55;pointer-events:none}
+.blank{padding:90px 24px;text-align:center;color:#3f4d60;outline:3px dashed #35897f;outline-offset:-12px}
+.blank b{display:block;font-size:24px;color:#142033}
+.ghost{position:fixed;left:0;top:0;z-index:60;pointer-events:none;background:#142033;color:#fff;border-radius:9px;padding:8px 14px 8px 8px;display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;box-shadow:0 14px 30px #0006}
+.ghost svg{width:58px;height:36px;border-radius:3px}
+
+/* floating panels */
+.fl{position:absolute;z-index:20;background:var(--bg);border:1px solid var(--line);border-radius:7px;box-shadow:0 6px 20px -8px #14203359;display:flex;flex-direction:column;overflow:hidden}
+.fl>.h{display:flex;align-items:center;min-height:44px;padding-left:12px;font-weight:700;font-size:15px;text-align:left;gap:8px;flex:none;background:var(--chrome);width:100%}
+.fl>.h h2{font-size:15px;flex:1;line-height:1.25;overflow-wrap:anywhere}
+.fl>.h svg{margin-right:12px;transition:transform .15s}.fl>.h[aria-expanded=true] svg{transform:rotate(90deg)}
+.fl>.b{overflow:auto;padding:4px 14px 18px}
+#browser{left:10px;top:10px;width:212px;max-height:calc(100% - 130px)}
+#browser>.b{padding:4px 4px 8px}
+#side{right:10px;top:10px;width:286px;max-height:calc(100% - 20px)}
+#comments{left:10px;bottom:10px;width:212px}
+.br li{display:flex;align-items:center;border-radius:6px}
+.br li.on{background:var(--tealbg)}
+.br .ic{width:36px}.br .ic+.nm{margin-left:0}
+.br .nm{flex:1;min-height:44px;text-align:left;font-size:15px;font-weight:600;line-height:1.2}
+.br li.hid .nm{color:var(--soft);font-weight:400;text-decoration:line-through}
+.b .root{padding:4px 0 0 10px;font-weight:700;font-size:15px;min-height:36px}
+#comments li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+#comments ul{max-height:150px;overflow:auto}
+#comments form{display:grid;gap:6px;margin-top:8px}
+.vb{position:absolute;z-index:21;bottom:10px;left:50%;transform:translateX(-50%);background:var(--bg);border:1px solid var(--line);border-radius:9px;box-shadow:0 6px 20px -8px #14203359;display:flex;padding:2px}
+.vb .z{width:52px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.vb .m{min-height:44px;padding:0 11px;border-radius:7px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:6px}
+.vb .m[aria-pressed=true]{background:var(--btn);color:#fff}
+.vb hr{width:1px;border:0;background:var(--line);margin:6px 3px}
+
+/* export report, code */
+.exp{background:var(--bg);border-bottom:1px solid var(--line);padding:6px 14px 10px;flex:none}
+.exp .row{min-height:44px}
+.exp ol{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.exp li{border-top:4px solid var(--line);padding-top:5px;font-size:14px;line-height:1.35;color:var(--soft)}
+.exp li.on{border-color:var(--ink);color:var(--ink)}.exp li.ok{border-color:var(--teal);color:var(--ink)}
+.exp li b{display:block}
+.files{display:flex;gap:2px;overflow-x:auto;background:var(--chrome2);padding:6px 10px 0;flex:none}
+.files button{flex:none;min-height:44px;padding:0 13px;border-radius:6px 6px 0 0;font:14px/1 ui-monospace,Consolas,monospace;color:var(--soft)}
+.files button[aria-pressed=true]{background:#101a2b;color:#fff}
+.code{flex:1;overflow:auto;background:#101a2b;color:#dfe8f1;padding:14px 18px 80px;font:14px/1.6 ui-monospace,"Cascadia Code",Consolas,monospace;tab-size:2}
+.code .s{color:#8fdccf}.code .k{color:#9cc4f5}.code .c{color:#93a4b8}.code .e{background:#8fdccf;color:#101a2b;border-radius:3px;padding:0 3px}
+
+/* library and drive */
+.pane{flex:1;overflow:auto;padding:18px 18px 40px}
+.find{display:flex;align-items:center;gap:8px;background:var(--bg);border:2px solid var(--btn);border-radius:9px;padding-left:12px}
+.find input{flex:1;min-height:46px;border:0;background:none;outline-offset:-3px;padding:0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{min-height:44px;padding:0 13px;border-radius:22px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:600}
+.tag[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,196px),1fr));gap:12px;margin-top:12px}
+.card{text-align:left;background:var(--bg);border-radius:9px;overflow:hidden;border:1px solid var(--line);display:flex;flex-direction:column}
+.card:hover{border-color:var(--teal)}
+.card[aria-pressed=true]{box-shadow:0 0 0 3px var(--teal);border-color:transparent}
+.shot{display:block;width:100%;aspect-ratio:8/5;overflow:hidden;position:relative;background:#e4eaea;flex:none}
+.shot>.zoom{position:absolute;left:0;top:0;width:800px;transform-origin:0 0;transform:scale(var(--z,.28));pointer-events:none}
+.zoom .pg-check span,.zoom .pg-sign span:not(.pg-btn,.pg-check){font-weight:600;font-size:15px;display:grid;gap:5px}
+.zoom .pg-sign>span{gap:12px;background:#fff;padding:22px;border-radius:10px}
+.zoom .pg-nav nav span{font-weight:600;font-size:15px}
+.shot>svg{width:100%;height:100%;display:block}
+#side .shot{border:1px solid var(--line);border-radius:7px;margin:10px 0}
+.card .t{padding:9px 12px 11px;display:grid;gap:1px}
+.card .t b{line-height:1.25}
+.card .t span{font-size:14px;color:var(--soft)}
+.bad,.card .t .bad{color:var(--bad);font-weight:600}
+.acct{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.acct h2{font-size:26px;line-height:1.1;letter-spacing:-.02em}
+.meas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin-top:14px}
+.meas>section{padding:16px;border-radius:9px;background:var(--bg);border:1px solid var(--line);display:flex;flex-direction:column;gap:7px}
+.meas>.mine{background:var(--navy);color:#eef3f8;border-color:var(--navy)}
+.meas h3,.blk h3{font-size:16px}
+.meas .num{font-size:34px;font-weight:700;line-height:1.05;letter-spacing:-.03em}
+.mine .soft{color:#b3c1d3}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;display:flex;gap:2px}
+.mine .meter{background:#2c3f5d}
+.meter i{background:var(--teal);min-width:3px}.meter i+i{background:#b9dcd7}
+.blk{margin-top:14px;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:12px 16px 16px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:10px}
+.tr{width:100%;min-height:44px;display:grid;grid-template-columns:minmax(0,1fr) 78px 82px;gap:8px;align-items:center;text-align:left;border-bottom:1px solid var(--line);padding:4px 6px 4px calc(4px + var(--d)*18px);font-size:14px}
+.tr:hover{background:var(--chrome)}.tr[aria-pressed=true]{background:var(--tealbg)}
+.tr .nm{display:flex;gap:8px;align-items:center;overflow-wrap:anywhere}
+.tr.dir{font-weight:700}
+.tr .sz{text-align:right;font-variant-numeric:tabular-nums}
+.tr .st{color:var(--tealtext)}.tr .st.error{color:var(--bad);font-weight:700}
+.tr .car{width:16px;transition:transform .15s}.tr[aria-expanded=true] .car{transform:rotate(90deg)}
+.new{background:var(--btn);color:#fff;border-radius:4px;padding:0 6px;font-size:13px;font-weight:700;flex:none}
+
+/* details */
+.b h3{font-size:15px;margin:16px 0 6px}
+.fld{display:grid;gap:4px;margin-top:12px;font-size:15px;font-weight:600}
+.fld input:not([type=checkbox],[type=range],[type=color]),.fld textarea,.fld select,#comments input{width:100%;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:16px;font-weight:400;line-height:1.4}
+.fld textarea{min-height:100px;resize:vertical}
+.fld input[type=color]{width:100%;height:44px;padding:3px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}
+.fld input[type=range]{width:100%;height:44px;accent-color:var(--btn)}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:8px;font-weight:600;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--btn);flex:none}
+.warn,.okay{padding:10px 12px;border-radius:7px;font-size:14px;line-height:1.45;font-weight:400;background:var(--badbg);overflow-wrap:anywhere}
+.okay{background:var(--tealbg)}
+.warn b{color:var(--bad)}.warn .btn{margin-top:8px}
+.dl{display:grid;grid-template-columns:86px minmax(0,1fr);gap:7px 10px;font-size:14px;line-height:1.45}
+.dl dt{color:var(--soft)}.dl dd{overflow-wrap:anywhere}
+.hist li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hist li.a{display:flex;align-items:center;padding:0}.hist li.a>button:first-child{flex:1;min-height:44px;text-align:left;font-weight:600}
+.stk{display:grid;gap:8px;margin-top:14px}
+
+/* timeline and demo */
+.foot{display:grid;grid-template-columns:auto minmax(80px,1fr) minmax(0,auto);align-items:center;position:relative;min-height:70px}
+.ctl{display:flex;border-right:1px solid var(--line)}
+.ctl svg{fill:currentColor}
+.marks{display:flex;overflow-x:auto;padding:6px 12px;touch-action:none}
+.mk{flex:none;width:44px;height:44px;display:grid;place-items:center;position:relative;border-bottom:3px solid var(--teal)}
+.mk svg{width:32px;height:22px;border-radius:2px;box-shadow:0 0 0 1px #14203340}
+.mk svg.i{box-shadow:none;width:22px}
+.mk.later{border-color:var(--line)}.mk.later svg{opacity:.4}
+.mk.now{background:var(--tealbg)}
+.mk.now::after{content:"";position:absolute;right:-2px;top:-3px;bottom:-5px;width:4px;background:var(--ink);border-radius:2px;z-index:1}
+.demo{display:flex;align-items:center;gap:12px;padding:7px 14px;border-left:1px solid var(--line);background:var(--navy);color:#eef3f8;align-self:stretch}
+.demo .cap{width:min(330px,24vw)}
+.demo .cap b{display:block;font-size:15px;line-height:1.25}
+.demo .cap small{display:block;font-size:13px;line-height:1.3;color:#b3c1d3}
+.demo .btn{background:#2c3f5d;color:#fff;border-color:#4b6081;padding:0 13px}
+.demo .btn.go{background:var(--btn)}
+.demo .row{flex-wrap:nowrap}
+.demo :focus-visible{outline-color:#fff}
+.prog{position:absolute;left:0;top:-3px;height:3px;background:var(--teal);transition:width .4s;z-index:22}
+
+/* menu, dialog, toast, cursor */
+#menu{position:fixed;z-index:50;background:var(--bg);border:1px solid var(--line);border-radius:9px;box-shadow:0 14px 40px #14203355;padding:5px;min-width:216px;max-width:calc(100vw - 16px)}
+#menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:0 12px;border-radius:6px;text-align:left;font-size:15px;font-weight:600}
+#menu button:hover,#menu button[aria-current=true]{background:var(--tealbg)}
+dialog{border:0;border-radius:12px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px #0008}
+dialog::backdrop{background:#0a111c99}
+.dlg{padding:20px;display:grid;gap:12px}
+.dlg h2{font-size:22px;line-height:1.2}
+.dlg>.row{justify-content:flex-end}
+.dlg .fld{margin:0}
+.pick label{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:46px;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.pick input{width:20px;height:20px;accent-color:var(--btn)}
+.toast{position:fixed;left:50%;bottom:142px;transform:translateX(-50%);z-index:70;background:var(--navy);color:#fff;border:1px solid #ffffff40;border-radius:9px;padding:10px 16px;font-size:15px;max-width:calc(100vw - 32px);width:max-content;box-shadow:0 10px 30px #0006}
+.toast:empty{display:none}
+.cur{position:fixed;left:0;top:0;z-index:80;pointer-events:none;width:36px;height:36px}
+.cur svg{width:36px;height:36px;display:block;transform-origin:4px 4px;transition:transform .12s;position:relative}
+.cur.dn svg{transform:scale(.78)}
+.cur::before{content:"";position:absolute;left:-16px;top:-16px;width:40px;height:40px;border-radius:50%;background:#35897f;opacity:0;transition:opacity .15s}
+.cur.dn::before{opacity:.45}
+.shade{display:none}
+
+@media(max-width:1180px){
+  .foot{grid-template-columns:auto minmax(0,1fr)}
+  .demo{grid-column:1/3;grid-row:1;border:0;padding-block:5px}.demo .cap{flex:1;width:auto}
+}
+@media(max-width:899px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .data{position:fixed;left:0;top:0;bottom:0;width:min(320px,88vw);z-index:45;box-shadow:0 0 60px #0007}
+  .shade{display:block;position:fixed;inset:0;background:#0a111c80;z-index:44}
+  .shut .shade{display:none}
+  .rt button{min-height:44px;padding:0 13px}
+  #side.open{left:0;right:0;top:auto;bottom:0;width:auto;max-height:62%;border-radius:12px 12px 0 0;z-index:30}
+  #side:not(.open),#browser:not(.open){width:158px}
+  #comments{bottom:62px}#comments:not(.open){width:158px}
+}
+@media(max-width:640px){
+  .strip .wide{display:none}
+  .ws{width:auto;margin:8px 0 8px 8px;padding:0 8px;font-size:15px}
+  .vb .m span,.vb .z{display:none}.vb .m{padding:0;width:42px;justify-content:center}.vb .ic{width:42px}.vb hr{margin-inline:1px}
+  .exp ol{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pane{padding:12px 12px 30px}
+  .tr{grid-template-columns:minmax(0,1fr) 64px 62px;font-size:13px;padding-left:calc(var(--d)*9px)}
+  .demo{flex-wrap:wrap;gap:4px 10px;padding:6px 10px}.demo .cap{flex-basis:100%}.demo .row{width:100%}.demo .btn{flex:1;padding:0 6px}
+  .ctl .ic{width:40px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+<style id="pageCss">
+/* Styles for the pages you build. This exact text is exported as source/page.css. */
+.pg{container-type:inline-size;color:#15262c;background:#fff;color-scheme:light;font:16px/1.55 "Avenir Next","Segoe UI",system-ui,sans-serif}
+.pg *{box-sizing:border-box;margin:0;min-width:0}
+.pg section,.pg header,.pg footer{padding:44px 5cqw}
+.pg h2,.pg .pg-title{font-size:clamp(24px,4.2cqw,38px);line-height:1.1;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+.pg h3{font-size:18px;line-height:1.3}
+.pg .pg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border:0;border-radius:6px;background:var(--a);color:var(--on);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.pg .pg-nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;padding-block:14px}
+.pg .pg-nav b{font-size:19px;margin-right:auto;color:var(--a)}
+.pg .pg-nav nav{display:flex;flex-wrap:wrap;gap:0 18px}
+.pg .pg-nav nav a{color:inherit;text-decoration:none;font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
+.pg .pg-hero{display:grid;grid-template-columns:1fr 1.1fr;padding:0;background:var(--a);color:var(--on)}
+.pg .pg-hero>div{padding:56px 5cqw;display:grid;gap:18px;align-content:center;justify-items:start}
+.pg .pg-hero .pg-title{font-size:clamp(32px,6cqw,60px);line-height:1.02}
+.pg .pg-hero p{font-size:18px;max-width:34em}
+.pg .pg-hero .pg-btn{background:var(--on);color:var(--a)}
+.pg .pg-hero img,.pg .pg-hero svg{width:100%;height:100%;min-height:300px;object-fit:cover;display:block}
+.pg .pg-hero.pg-stack{grid-template-columns:1fr}
+.pg .pg-hero.pg-stack>svg,.pg .pg-hero.pg-stack>img{order:-1;max-height:340px}
+.pg .pg-cols{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:26px;margin-top:26px;list-style:none;padding:0}
+.pg .pg-feat li{border-top:4px solid var(--a);padding-top:14px}
+.pg .pg-feat p{color:#44565d;margin-top:4px}
+.pg .pg-price{background:#eef4f3}
+.pg .pg-price .pg-cols{gap:14px}
+.pg .pg-price li{background:#fff;padding:22px;border-radius:8px;display:grid;gap:6px;align-content:start}
+.pg .pg-price li:nth-child(2){background:var(--a);color:var(--on)}
+.pg .pg-price strong{font-size:34px;line-height:1.1;letter-spacing:-.02em}
+.pg .pg-price .pg-ask{margin-top:20px}
+.pg .pg-quote{background:var(--a);color:var(--on)}
+.pg .pg-quote blockquote{font-size:clamp(21px,3.4cqw,32px);line-height:1.3;max-width:26em}
+.pg .pg-quote p{margin-top:14px;opacity:.9}
+.pg .pg-gal figure{display:grid;gap:8px}
+.pg .pg-gal img,.pg .pg-gal svg{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;border-radius:6px}
+.pg .pg-gal .pg-cols{gap:16px}
+.pg .pg-gal figcaption{font-size:15px;color:#44565d}
+.pg .pg-sign{display:grid;grid-template-columns:1fr 1.1fr;gap:32px;background:#e4efee}
+.pg .pg-sign h2+p{margin-top:12px}
+.pg .pg-sign form{display:grid;gap:12px;background:#fff;padding:22px;border-radius:10px}
+.pg .pg-sign label{font-weight:600;font-size:15px;display:grid;gap:5px}
+.pg .pg-sign input:not([type=checkbox]){min-height:46px;padding:8px 12px;font:inherit;font-weight:400;border:1px solid #8b9ea3;border-radius:6px;background:#fff;color:inherit;width:100%}
+.pg .pg-sign .pg-check{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:400}
+.pg .pg-sign .pg-check input{width:22px;height:22px;flex:none}
+.pg .pg-err{color:#b3261e;font-size:14px;font-weight:600}
+.pg .pg-done{background:#dff0ed;padding:12px;border-radius:6px;font-weight:600}
+.pg .pg-foot{background:#14262c;color:#e8f1f1;display:flex;flex-wrap:wrap;gap:10px 30px;align-items:center;justify-content:space-between;padding-block:28px}
+.pg .pg-foot nav{display:flex;flex-wrap:wrap;gap:0 18px}
+.pg .pg-foot a{color:inherit;min-height:44px;display:inline-flex;align-items:center;cursor:pointer}
+@container(max-width:560px){
+  .pg .pg-hero,.pg .pg-sign{grid-template-columns:1fr}
+  .pg .pg-hero>svg,.pg .pg-hero>img{order:-1;min-height:0;aspect-ratio:3/2}
+  .pg .pg-hero>div{padding-block:32px}
+  .pg .pg-feat .pg-cols,.pg .pg-price .pg-cols{grid-template-columns:1fr}
+  .pg .pg-gal .pg-cols{grid-template-columns:repeat(2,1fr);gap:12px}
+  .pg section:not(.pg-hero){padding-block:32px}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="data" id="data" aria-label="Projects and library"></aside>
+  <div class="shade" data-act="data"></div>
+  <header class="strip" id="strip"></header>
+  <div class="ribbon" id="ribbon"></div>
+  <main class="work" id="work">
+    <div id="report"></div>
+    <div class="wrap">
+      <div class="wrap" id="main"></div>
+      <section class="fl" id="browser" aria-label="Page blocks"></section>
+      <section class="fl" id="comments" aria-label="Comments"></section>
+      <div class="vb" id="viewbar" role="toolbar" aria-label="View"></div>
+      <aside class="fl" id="side" aria-label="Details"></aside>
+    </div>
+  </main>
+  <footer class="foot" id="foot"></footer>
+</div>
+<div id="menu" role="group" aria-label="Menu" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialog" aria-labelledby="dlgTitle"></dialog>
+<div class="cur" id="cursor" hidden aria-hidden="true"><svg viewBox="0 0 34 34"><path d="M4 3l22 12-10 2.500L11 27z" fill="#142033" stroke="#fff" stroke-width="2.400" stroke-linejoin="round"/></svg></div>
+<script>
+{
+/* ------------------------------------------------------------------
+   1. Facts about Google Drive. Every claim the page makes about Google
+      behaviour is read from here, so it can be corrected in one place.
+   ------------------------------------------------------------------ */
+const DRIVE_FACTS = {
+  scope: 'drive.file',
+  scopeText: 'The app asks for the narrow drive.file permission. It works file by file: files the app creates, and files you pick yourself.',
+  guardText: 'Google does not enforce the one-folder rule. The app does: before every Drive call it follows the file\'s parent folders up to the stored root folder ID, and stops if they do not lead there.',
+  guardRefusal: 'Blocked by the app\'s folder guard: not inside the root folder. No Drive call was made.',
+  notSharedText: 'Separately, Google answers 404 for files this app was never given.',
+  pickerText: 'Pick files, not folders. Choosing a file gives the app access to that file only.',
+  importText: 'The chosen file is copied into the root folder. The original stays where it is.',
+  quotaLabel: 'Google account, all services',
+  quotaUnavailable: 'Google did not return a storage figure for this account. The folder total still works, because the app adds it up from its own files.',
+  quotaNoLimit: 'Google returned usage but no limit for this account, so there is no percentage to show.',
+  folderSumText: 'Google gives no size for a folder, so the app adds up the files in it and in every folder below.',
+  resumableLimit: 5 * 1024 * 1024,
+  resumableText: 'Files over 5 MB are sent in a resumable upload, so a dropped connection can continue where it stopped.',
+  quotaExceededText: 'If the account is full, trying again will not help. Space has to be freed first.',
+  expiredText: 'Google access has expired or was revoked. Browser sign-in cannot renew itself, so reconnecting needs a click from you.',
+  disconnectText: 'The app stops using Drive. It deletes nothing: the folder and its files are left as they are, and you can reconnect later.',
+  rebuildText: 'Each project\'s manifest.json is the main record. Block ID and version are also stored on each Drive file as app properties, which gives a quick index for rebuilding.',
+  snapshotText: 'Each version is its own file, because Drive\'s built-in revisions are typically removed after 30 days.'
+};
+
+/* 2. Small helpers */
+const $ = (q, el = document) => el.querySelector(q);
+const $$ = (q, el = document) => [...el.querySelectorAll(q)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const copyOf = v => JSON.parse(JSON.stringify(v));
+const bytes = s => new TextEncoder().encode(s).length;
+const slug = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'page';
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+const KB = 1024, MB = KB * 1024, GB = MB * 1024;
+function fmtSize(n) {
+  if (n < KB) return n + ' B';
+  if (n < MB) return (n / KB).toFixed(1) + ' KB';
+  if (n < GB) return (n / MB).toFixed(1) + ' MB';
+  return (n / GB).toFixed(2) + ' GB';
+}
+const fmtTime = t => new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const fmtDate = t => new Date(t).toDateString() === new Date().toDateString()
+  ? 'Today ' + fmtTime(t)
+  : new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' ' + fmtTime(t);
+/* A stable, made-up Drive ID for a path. */
+function fakeId(seed) {
+  const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789_-';
+  let h = 2166136261, out = '1';
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  for (let i = 0; i < 24; i++) { h = (Math.imul(h ^ (h >>> 15), 2246822519) + i) | 0; out += abc[(h >>> 8) % abc.length]; }
+  return out;
+}
+const hex = c => /^#[0-9a-f]{6}$/i.test(c) ? c : '#0e5a66';
+function onColour(c) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(hex(c).slice(i, i + 2), 16) / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4);
+  return .2126 * r + .7152 * g + .0722 * b > .22 ? '#10222a' : '#ffffff';
+}
+const ICON = {
+  plus: 'M10 4v12M4 10h12', x: 'M5 5l10 10M15 5L5 15', up: 'M10 16V4M5 9l5-5 5 5', down: 'M10 4v12M5 11l5 5 5-5', car: 'M7 4l6 6-6 6', tick: 'M4 10l4 4 8-9', minus: 'M4 10h12',
+  undo: 'M4 8h8a4 4 0 010 8H8M4 8l4-4M4 8l4 4', redo: 'M16 8H8a4 4 0 000 8h4M16 8l-4-4M16 8l-4 4', grab: 'M7 5h.01M13 5h.01M7 10h.01M13 10h.01M7 15h.01M13 15h.01',
+  search: 'M9 15A6 6 0 109 3a6 6 0 000 12zM13.5 13.5L17 17', folder: 'M2.5 5h5l2 2h8v9h-15z', file: 'M5 2.5h7l3.5 3.5v11.5H5zM12 2.5V6h3.5', home: 'M3 9.5L10 3l7 6.500V17h-5v-4H8v4H3z',
+  grid: 'M3 3h5v5H3zM12 3h5v5h-5zM3 12h5v5H3zM12 12h5v5h-5z', save: 'M3 3h11l3 3v11H3zM6 3v5h7V3M6 17v-5h8v5', refresh: 'M16 6a7 7 0 10.7 6M16.500 2.500V7H12', help: 'M7 7.500a3 3 0 115 2.200c-1 .8-2 1.300-2 2.800M10 16h.01',
+  eye: 'M2 10s3-5.500 8-5.500S18 10 18 10s-3 5.500-8 5.500S2 10 2 10zM10 12.300a2.300 2.300 0 100-4.600 2.300 2.300 0 000 4.600z', eyeoff: 'M3 3l14 14M7 5c4.500-1.500 8.500 1 11 5-.8 1.400-1.800 2.600-3 3.500M12 15.200C7.500 16 4 13.500 2 10c.7-1.200 1.500-2.200 2.500-3',
+  copy: 'M7 7h10v10H7zM13 7V3H3v10h4', bin: 'M4 6h12M8 6V3h4v3M5.500 6l1 11h7l1-11', sliders: 'M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4', drop: 'M10 2.500s5.500 6 5.500 9.500a5.500 5.500 0 01-11 0C4.500 8.500 10 2.500 10 2.500z',
+  code: 'M7 5l-5 5 5 5M13 5l5 5-5 5', shield: 'M10 2.500l6.500 2.500v5c0 4-3 6.500-6.500 7.500C6.500 16.500 3.500 14 3.500 10V5zM7 10l2.200 2.200L13 8', into: 'M3 12v5h14v-5M10 3v10M6 9l4 4 4-4', out: 'M3 12v5h14v-5M10 13V3M6 7l4-4 4 4',
+  fit: 'M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4', desktop: 'M2.500 4h15v9h-15zM7 17h6M10 13v4', phone: 'M6 2.500h8v15H6zM9.500 15h1', edit: 'M4 16l1-4 8-8 3 3-8 8z',
+  first: 'M5 4v12M15 4l-7 6 7 6z', back: 'M13 4l-7 6 7 6z', play: 'M6 3.500l10 6.500-10 6.500z', next: 'M7 4l7 6-7 6z', last: 'M15 4v12M5 4l7 6-7 6z', pause: 'M7 4v12M13 4v12', chat: 'M3 4h14v10H9l-4 3v-3H3z',
+  table: 'M3 4h14v12H3zM3 8h14M3 12h14M8 4v12', bolt: 'M11 2.500L4.500 11H9l-1 6.500L15.500 9H11z', key: 'M12.500 11a4 4 0 10-3.800-2.700L3 14v3h3l1-1v-2h2l1.200-1.200M13.500 6.500h.01', page: 'M4 3h12v14H4zM4 7h12M7 11h6', cloud: 'M6 15a4 4 0 01-.5-8A5 5 0 0115 8a3.500 3.500 0 010 7z'
+};
+const ico = (n, cls = '') => `<svg class="i ${cls}" viewBox="0 0 20 20" aria-hidden="true"><path d="${ICON[n]}"/></svg>`;
+
+/* 3. Pictures used by the sample site. They are real SVG files in the project's assets folder. */
+const boat = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-52 6Q0 26 52 6Q30 0 0 0T-52 6z" fill="${c}"/><path d="M-52 6Q0 14 52 6Q0 26-52 6z" fill="#0003"/><path d="M-9 2q0-20 9-20t9 20z" fill="#f4efe4"/><circle cy="-25" r="7" fill="#7a4a35"/><path d="M-8-27q8-12 16 0z" fill="#142033"/><path d="M-34-20L34 2" stroke="#2b1d16" stroke-width="3"/><path d="M-44-25l14 4-3 7-13-5zM30-1l14 5-2 6-14-5z" fill="#f4c95d"/></g>`;
+const SCENES = {
+  'harbour-morning': ['Morning launch from the slipway', `<path fill="#cfe7e8" d="M0 0h480v320H0z"/><circle cx="352" cy="84" r="34" fill="#fff3cf"/><path fill="#9cc6c8" d="M0 132q70-46 150-22t130-14 200 26v60H0z"/><path fill="#5d9ba0" d="M0 156q90-34 170-8t150-10 160 12v40H0z"/><path fill="#2b7884" d="M0 172h480v148H0z"/><path fill="#3f929b" d="M0 196q60-8 120 0t120 0 120 0 120 0v14H0zM0 262q60-8 120 0t120 0 120 0 120 0v18H0z"/><path fill="#fff3cf" opacity=".6" d="M322 176h60l16 60h-92z"/>${boat(170, 236, 1.5, '#e2543b')}${boat(330, 206, .7, '#f4c95d')}`],
+  'quiet-cove': ['The cove at low tide', `<path fill="#e6f1ec" d="M0 0h480v320H0z"/><path fill="#8fc4c1" d="M0 130h480v190H0z"/><path fill="#4aa3a2" d="M0 170h480v150H0z"/><path fill="#6f7f73" d="M0 40q60-10 96 34t40 110-30 60H0z"/><path fill="#56665c" d="M0 90q50 0 74 50t20 104H0z"/><path fill="#8b9a87" d="M480 20q-70 10-104 60t-24 120 128 50z"/><path fill="#6f7f73" d="M480 90q-50 10-70 60t10 100h60z"/><path fill="#ecd9ae" d="M60 320q80-70 190-64t230 30v34z"/><path fill="#fff" opacity=".7" d="M60 300q90-58 190-50t230 26v-6q-120-24-230-30T44 300z"/>${boat(262, 206, .8, '#d63a22')}`],
+  'evening-paddle': ['Evening paddle', `<path fill="#f3b69a" d="M0 0h480v320H0z"/><path fill="#f7d1a6" d="M0 96h480v80H0z"/><circle cx="196" cy="160" r="46" fill="#fff0c9"/><path fill="#8b5c74" d="M0 142q110-36 190-6t290-20v56H0z"/><path fill="#50486c" d="M0 168h480v152H0z"/><path fill="#fbd9a8" opacity=".75" d="M154 176h84l-12 14h-60zM142 206h104l-8 10h-86zM160 236h76l-6 9h-62z"/>${boat(326, 232, 1.15, '#23263f')}${boat(94, 214, .65, '#23263f')}`],
+  'boathouse': ['Boats on the rack', `<path fill="#d9e8e5" d="M0 0h480v320H0z"/><path fill="#a9c9bd" d="M0 150q120-50 240-20t240-10v130H0z"/><path fill="#c7a777" d="M0 236h480v84H0z"/><path fill="#8a3b2c" d="M70 110h340v140H70z"/><path fill="#6f2d22" d="M70 110h340v18H70z"/><path fill="#34454c" d="M46 116L240 34l194 82-10 12L240 52 56 128z"/><path fill="#221a19" d="M120 146h240v104H120z"/><path fill="#e2543b" d="M130 176q110 18 220 0-20 20-110 20t-110-20z"/><path fill="#f4c95d" d="M130 204q110 18 220 0-20 20-110 20t-110-20z"/><path fill="#4aa3a2" d="M130 230q110 16 220 0-20 18-110 18t-110-18z"/>`]
+};
+const sceneOf = id => SCENES[id] || SCENES['harbour-morning'];
+const scene = id => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${esc(sceneOf(id)[0])}">${sceneOf(id)[1]}</svg>`;
+
+/* 4. Secrets. A value that looks like a key never leaves the settings field. */
+const KEY_PATTERNS = [
+  /\b(?:sk|pk|rk)[-_][A-Za-z0-9_-]{16,}/, /\bAIza[0-9A-Za-z_-]{30,}/, /\bgh[pousr]_[A-Za-z0-9]{20,}/, /\bgithub_pat_[A-Za-z0-9_]{20,}/,
+  /\bAKIA[0-9A-Z]{16}\b/, /\bxox[abprs]-[A-Za-z0-9-]{10,}/, /\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]*/, /-----BEGIN [A-Z ]*PRIVATE KEY/
+];
+const isEnv = v => typeof v === 'string' && /^env:[A-Z][A-Z0-9_]*$/.test(v);
+function looksLikeSecret(value) {
+  const v = String(value ?? '');
+  if (isEnv(v)) return false;
+  if (KEY_PATTERNS.some(p => p.test(v))) return true;
+  return v.split(/\s+/).some(w => {
+    if (w.length < 28 || !/^[A-Za-z0-9_\-+=]+$/.test(w) || !/\d/.test(w) || !/[a-z]/i.test(w)) return false;
+    const n = {}; for (const c of w) n[c] = (n[c] || 0) + 1;
+    return -Object.values(n).reduce((a, k) => a + k / w.length * Math.log2(k / w.length), 0) > 3.5;
+  });
+}
+const envName = (type, key) => key === 'mailKey' ? 'MAIL_SERVICE_KEY' : (type + '_' + key).replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase();
+/* The only version of a block's settings that is ever drawn, exported or saved. */
+function cleanCfg(type, cfg) {
+  const out = {};
+  for (const [k, v] of Object.entries(cfg)) {
+    const keyField = k === 'mailKey' && v && !isEnv(v);
+    out[k] = typeof v === 'string' && (keyField || looksLikeSecret(v)) ? 'env:' + envName(type, k) : v;
+  }
+  return out;
+}
+const cleanDoc = doc => ({ blocks: doc.blocks.map(b => ({ uid: b.uid, type: b.type, ...(b.hidden ? { hidden: true } : {}), cfg: cleanCfg(b.type, b.cfg) })), addons: copyOf(doc.addons) });
+function secretCheck(files, doc) {
+  const raw = doc ? doc.blocks.flatMap(b => { const c = cleanCfg(b.type, b.cfg); return Object.keys(c).filter(k => c[k] !== b.cfg[k]).map(k => b.cfg[k]); }) : [];
+  const leaks = files.filter(f => KEY_PATTERNS.some(p => p.test(f.text)) || raw.some(r => r.length > 7 && f.text.includes(r))).map(f => f.path);
+  return { scanned: files.length, replaced: raw.length, leaks };
+}
+
+/* 5. The eight frontend blocks: settings, canvas drawing and React source side by side. */
+const lines = s => String(s).split('\n').map(l => l.trim()).filter(Boolean);
+const cells = s => lines(s).map(l => l.split('|').map(c => c.trim()));
+const commas = s => String(s).split(',').map(l => l.trim()).filter(Boolean);
+const A = c => `style="--a:${hex(c)};--on:${onColour(c)}"`;
+const go = (label, cls = '') => `<a class="${cls}" href="#" data-act="pageLink" data-arg="${esc(label)}">${esc(label)}</a>`;
+const F = (k, label, type = 'text', extra = {}) => ({ k, label, type, ...extra });
+const pictures = Object.entries(SCENES).map(([k, v]) => [k, v[0]]);
+const accent = F('accent', 'Colour', 'color');
+const TSX_STYLE = `const colours = (accent: string, on: string) => ({ "--a": accent, "--on": on }) as React.CSSProperties;`;
+
+const BLOCKS = {
+  nav: { name: 'Nav bar', comp: 'NavBar', v: '1.2.0', fields: [F('brand', 'Site name'), F('links', 'Links, separated by commas'), F('button', 'Button label'), accent],
+    cfg: { brand: 'Tidewater Kayaks', links: 'Boats, Lessons, Prices', button: 'Join the list', accent: '#0e5a66' },
+    props: c => ({ brand: c.brand, links: commas(c.links), button: c.button }),
+    draw: (p, c) => `<header class="pg-nav" ${A(c.accent)}><b>${esc(p.brand)}</b><nav aria-label="Site">${p.links.map(l => go(l)).join('')}</nav>${p.button ? go(p.button, 'pg-btn') : ''}</header>`,
+    types: 'brand: string; links: string[]; button: string',
+    jsx: `    <header className="pg-nav" style={colours(accent, on)}>
+      <b>{brand}</b>
+      <nav aria-label="Site">
+        {links.map((l) => <a key={l} href={"#" + l.toLowerCase()}>{l}</a>)}
+      </nav>
+      {button && <a className="pg-btn" href="#signup">{button}</a>}
+    </header>` },
+  hero: { name: 'Hero', comp: 'Hero', v: '1.4.0', fields: [F('headline', 'Headline'), F('text', 'Text', 'area'), F('button', 'Button label'), F('picture', 'Picture', 'select', { options: pictures }), F('layout', 'Layout', 'select', { options: [['side', 'Picture beside text'], ['stack', 'Picture on top']] }), accent],
+    cfg: { headline: 'Kayak hire on the harbour', text: 'Boats, paddles and buoyancy aids for all sizes. Launch from our slipway any day from April to October.', button: 'Join the list', picture: 'harbour-morning', layout: 'side', accent: '#0e5a66' },
+    props: c => ({ headline: c.headline, text: c.text, button: c.button, picture: '/assets/' + c.picture + '.svg', stacked: c.layout === 'stack' }),
+    draw: (p, c) => `<section class="pg-hero ${p.stacked ? 'pg-stack' : ''}" ${A(c.accent)}><div><h2 class="pg-title">${esc(p.headline)}</h2><p>${esc(p.text)}</p>${p.button ? go(p.button, 'pg-btn') : ''}</div>${scene(c.picture)}</section>`,
+    types: 'headline: string; text: string; button: string; picture: string; stacked: boolean',
+    jsx: `    <section className={stacked ? "pg-hero pg-stack" : "pg-hero"} style={colours(accent, on)}>
+      <div>
+        <h1 className="pg-title">{headline}</h1>
+        <p>{text}</p>
+        {button && <a className="pg-btn" href="#signup">{button}</a>}
+      </div>
+      <img src={picture} alt="" />
+    </section>` },
+  features: { name: 'Feature grid', comp: 'FeatureGrid', v: '2.1.0', fields: [F('heading', 'Heading'), F('columns', 'Columns', 'range', { min: 2, max: 4 }), F('items', 'Items, one per line: title | text', 'area'), accent],
+    cfg: { heading: 'What is included', columns: 3, items: 'Boats for one or two | Stable sit-on-top kayaks, checked before each hire.\nKit that fits | Buoyancy aids from child to extra large, plus dry bags.\nA short briefing | Ten minutes on tides, signals and where to turn back.', accent: '#d8553c' },
+    props: c => ({ heading: c.heading, columns: +c.columns, items: cells(c.items).map(([title, text = '']) => ({ title, text })) }),
+    draw: (p, c) => `<section class="pg-feat" ${A(c.accent)}><h2>${esc(p.heading)}</h2><ul class="pg-cols" style="--n:${p.columns}">${p.items.map(i => `<li><h3>${esc(i.title)}</h3><p>${esc(i.text)}</p></li>`).join('')}</ul></section>`,
+    types: 'heading: string; columns: number; items: { title: string; text: string }[]',
+    jsx: `    <section id="lessons" className="pg-feat" style={colours(accent, on)}>
+      <h2>{heading}</h2>
+      <ul className="pg-cols" style={{ "--n": columns } as React.CSSProperties}>
+        {items.map((i) => <li key={i.title}><h3>{i.title}</h3><p>{i.text}</p></li>)}
+      </ul>
+    </section>` },
+  pricing: { name: 'Pricing', comp: 'Pricing', v: '1.1.2', fields: [F('heading', 'Heading'), F('plans', 'Plans, one per line: name | price | note', 'area'), F('button', 'Button label'), accent],
+    cfg: { heading: 'Hire prices', plans: 'Two hours | £18 | Single kayak, kit included\nHalf day | £32 | Single kayak, dry bag included\nTandem half day | £48 | Two seats, two sets of kit', button: 'Ask about dates', accent: '#0e5a66' },
+    props: c => ({ heading: c.heading, button: c.button, plans: cells(c.plans).map(([name, price = '', note = '']) => ({ name, price, note })) }),
+    draw: (p, c) => `<section class="pg-price" ${A(c.accent)}><h2>${esc(p.heading)}</h2><ul class="pg-cols" style="--n:${p.plans.length || 1}">${p.plans.map(i => `<li><h3>${esc(i.name)}</h3><strong>${esc(i.price)}</strong><p>${esc(i.note)}</p></li>`).join('')}</ul>${p.button ? `<p class="pg-ask">${go(p.button, 'pg-btn')}</p>` : ''}</section>`,
+    types: 'heading: string; button: string; plans: { name: string; price: string; note: string }[]',
+    jsx: `    <section id="prices" className="pg-price" style={colours(accent, on)}>
+      <h2>{heading}</h2>
+      <ul className="pg-cols" style={{ "--n": plans.length || 1 } as React.CSSProperties}>
+        {plans.map((p) => <li key={p.name}><h3>{p.name}</h3><strong>{p.price}</strong><p>{p.note}</p></li>)}
+      </ul>
+      {button && <p className="pg-ask"><a className="pg-btn" href="#signup">{button}</a></p>}
+    </section>` },
+  quote: { name: 'Quote', comp: 'Quote', v: '1.0.3', fields: [F('text', 'Quote', 'area'), F('source', 'Who said it'), accent],
+    cfg: { text: 'Put a real quote here, with permission from the person who said it.', source: 'Name and how they know you', accent: '#2a4a6b' },
+    props: c => ({ text: c.text, source: c.source }),
+    draw: (p, c) => `<section class="pg-quote" ${A(c.accent)}><blockquote>${esc(p.text)}</blockquote><p>${esc(p.source)}</p></section>`,
+    types: 'text: string; source: string',
+    jsx: `    <section className="pg-quote" style={colours(accent, on)}>
+      <blockquote>{text}</blockquote>
+      <p>{source}</p>
+    </section>` },
+  signup: { name: 'Signup form', comp: 'SignupForm', v: '1.3.0', fields: [F('heading', 'Heading'), F('text', 'Text', 'area'), F('button', 'Button label'), F('consent', 'Ask for consent', 'check'), F('table', 'Save to table'), F('event', 'Event to send'), F('mailKey', 'Mail service key'), accent],
+    cfg: { heading: 'Hear when bookings open', text: 'One email when the season calendar goes live, and one when lessons are added.', button: 'Join the list', consent: true, table: 'subscribers', event: 'signup.created', mailKey: 'env:MAIL_SERVICE_KEY', accent: '#c4341d' },
+    props: c => ({ heading: c.heading, text: c.text, button: c.button, consent: !!c.consent }),
+    draw: (p, c, run) => {
+      const r = run || { values: {}, errors: {} }, val = r.values, e = r.errors;
+      const err = k => e[k] ? `<span class="pg-err" id="err-${k}">${esc(e[k])}</span>` : '';
+      const at = k => (run ? `id="f-${k}" ` : '') + (e[k] ? `aria-invalid="true" aria-describedby="err-${k}"` : '');
+      return `<section class="pg-sign" ${A(c.accent)}><div><h2>${esc(p.heading)}</h2><p>${esc(p.text)}</p></div>
+<form ${run ? 'id="liveForm"' : ''} novalidate><label>Name<input name="name" autocomplete="off" value="${esc(val.name)}" ${at('name')}>${err('name')}</label>
+<label>Email<input name="email" type="email" autocomplete="off" value="${esc(val.email)}" ${at('email')}>${err('email')}</label>
+${p.consent ? `<label class="pg-check"><input type="checkbox" name="consent" ${val.consent ? 'checked' : ''} ${at('consent')}>Email me about this</label>${err('consent')}` : ''}
+<button class="pg-btn" ${run ? 'id="f-send"' : ''}>${esc(p.button || 'Send')}</button>${r.ok ? `<p class="pg-done" role="status">Thanks, ${esc(r.ok.name)}. You are on the list.</p>` : ''}</form></section>`;
+    },
+    types: 'heading: string; text: string; button: string; consent: boolean', client: true,
+    pre: `  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [done, setDone] = useState(false);
+
+  async function send(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const d = new FormData(e.currentTarget);
+    const body = { name: d.get("name"), email: d.get("email"), consent: d.get("consent") === "on" };
+    const res = await fetch("/api/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const out = await res.json();
+    setErrors(out.errors ?? {});
+    setDone(res.ok && !out.errors);
+  }
+`,
+    jsx: `    <section id="signup" className="pg-sign" style={colours(accent, on)}>
+      <div><h2>{heading}</h2><p>{text}</p></div>
+      <form onSubmit={send} noValidate>
+        <label>Name<input name="name" />{errors.name && <span className="pg-err">{errors.name}</span>}</label>
+        <label>Email<input name="email" type="email" />{errors.email && <span className="pg-err">{errors.email}</span>}</label>
+        {consent && <label className="pg-check"><input type="checkbox" name="consent" />Email me about this</label>}
+        {errors.consent && <span className="pg-err">{errors.consent}</span>}
+        <button className="pg-btn">{button || "Send"}</button>
+        {done && <p className="pg-done" role="status">Thanks. You are on the list.</p>}
+      </form>
+    </section>` },
+  gallery: { name: 'Gallery', comp: 'Gallery', v: '1.5.1', fields: [F('heading', 'Heading'), F('columns', 'Columns', 'range', { min: 2, max: 4 }), F('count', 'Pictures', 'range', { min: 2, max: 4 })],
+    cfg: { heading: 'On the water', columns: 2, count: 4, accent: '#0e5a66' },
+    props: c => ({ heading: c.heading, columns: +c.columns, pictures: pictures.slice(0, +c.count).map(([id, caption]) => ({ src: '/assets/' + id + '.svg', caption })) }),
+    draw: (p, c) => `<section class="pg-gal" ${A(c.accent)}><h2>${esc(p.heading)}</h2><div class="pg-cols" style="--n:${p.columns}">${pictures.slice(0, +c.count).map(([id, cap]) => `<figure>${scene(id)}<figcaption>${esc(cap)}</figcaption></figure>`).join('')}</div></section>`,
+    types: 'heading: string; columns: number; pictures: { src: string; caption: string }[]',
+    jsx: `    <section id="boats" className="pg-gal" style={colours(accent, on)}>
+      <h2>{heading}</h2>
+      <div className="pg-cols" style={{ "--n": columns } as React.CSSProperties}>
+        {pictures.map((p) => <figure key={p.src}><img src={p.src} alt={p.caption} /><figcaption>{p.caption}</figcaption></figure>)}
+      </div>
+    </section>` },
+  footer: { name: 'Footer', comp: 'Footer', v: '1.0.5', fields: [F('text', 'Text'), F('links', 'Links, separated by commas')],
+    cfg: { text: 'Tidewater Kayaks, The Old Slipway', links: 'Boats, Prices', accent: '#14262c' },
+    props: c => ({ text: c.text, links: commas(c.links) }),
+    draw: p => `<footer class="pg-foot"><span>${esc(p.text)}</span><nav aria-label="Footer">${p.links.map(l => go(l)).join('')}</nav></footer>`,
+    types: 'text: string; links: string[]',
+    jsx: `    <footer className="pg-foot" style={colours(accent, on)}>
+      <span>{text}</span>
+      <nav aria-label="Footer">{links.map((l) => <a key={l} href={"#" + l.toLowerCase()}>{l}</a>)}</nav>
+    </footer>` }
+};
+function drawBlock(b, run) {
+  const def = BLOCKS[b.type], c = cleanCfg(b.type, b.cfg);
+  return def.draw(def.props(c), c, run);
+}
+const G = { nav: '<path fill="#142033" d="M0 13h64v14H0z"/><path fill="#fff" d="M5 18h13v4H5zM30 18h7v3h-7zM40 18h7v3h-7z"/><path fill="#d63a22" d="M51 17h9v6h-9z"/>',
+  hero: '<path fill="#35897f" d="M0 0h64v40H0z"/><path fill="#fff" d="M5 9h22v5H5zM5 17h17v4H5zM5 27h11v5H5z"/><path fill="#cfe7e8" d="M34 0h30v40H34z"/><path fill="#2b7884" d="M34 24q15-8 30 0v16H34z"/>',
+  features: '<path fill="#35897f" d="M5 11h15v3H5zM25 11h15v3H25zM45 11h14v3H45z"/><path fill="#a9b8c0" d="M5 18h13v2H5zM25 18h13v2H25zM45 18h12v2H45zM5 23h10v2H5zM25 23h12v2H25zM45 23h9v2h-9z"/>',
+  pricing: '<path fill="#dbe6e5" d="M4 6h16v28H4zM44 6h16v28H44z"/><path fill="#142033" d="M23 4h18v32H23z"/><path fill="#fff" d="M27 10h10v5H27z"/><path fill="#35897f" d="M7 11h8v5H7zM47 11h8v5h-8z"/>',
+  quote: '<path fill="#2a4a6b" d="M0 0h64v40H0z"/><path fill="#fff" d="M8 10h7v6l-4 6H8zM18 10h7v6l-4 6h-3zM8 26h42v3H8zM8 32h20v2H8z"/>',
+  signup: '<path fill="#e4efee" d="M0 0h64v40H0z"/><path fill="#142033" d="M5 10h17v4H5zM5 17h13v2H5z"/><path fill="#fff" stroke="#8b9ea3" d="M29 6h30v7H29zM29 16h30v7H29z"/><path fill="#d63a22" d="M29 27h18v7H29z"/>',
+  gallery: '<path fill="#5d9ba0" d="M4 4h27v15H4z"/><path fill="#f3b69a" d="M34 4h26v15H34z"/><path fill="#8fc4c1" d="M4 22h27v15H4z"/><path fill="#8a3b2c" d="M34 22h26v15H34z"/>',
+  footer: '<path fill="#142033" d="M0 22h64v18H0z"/><path fill="#fff" d="M5 29h20v3H5zM42 29h7v3h-7zM52 29h7v3h-7z"/>' };
+const glyph = t => `<svg viewBox="0 0 64 40" aria-hidden="true"><path fill="#fff" d="M0 0h64v40H0z"/>${G[t]}</svg>`;
+
+/* 6. Code generation. Pure: same page in, same files out. */
+const TARGET = { framework: 'React', react: '19.1.0', typescript: '5.8.0' };
+const q = JSON.stringify;
+const envRef = v => isEnv(v) ? 'process.env.' + v.slice(4) : null;
+function prop(k, v) {
+  if (envRef(v)) return `${k}={${envRef(v)} ?? ""}`;
+  if (typeof v === 'string') return /["\\\n{}<>&]/.test(v) ? `${k}={${q(v)}}` : `${k}="${v}"`;
+  return `${k}={${typeof v === 'object' ? q(v).replace(/"env:([A-Z][A-Z0-9_]*)"/g, '(process.env.$1 ?? "")') : v}}`;
+}
+function componentSource(type) {
+  const d = BLOCKS[type], names = d.types.split(/;(?![^{]*\})/).map(t => t.trim().split(':')[0]);
+  return `${d.client ? '"use client";\n' : ''}// ${d.name}, block version ${d.v}\nimport ${d.client ? 'React, { useState }' : 'React'} from "react";\n\ntype Props = { ${d.types}; accent: string; on: string };\n\n${TSX_STYLE}\n\nexport function ${d.comp}({ ${names.join(', ')}, accent, on }: Props) {\n${d.pre ? d.pre + '\n' : ''}  return (\n${d.jsx}\n  );\n}\n`;
+}
+function serverSource(cfg) {
+  const key = envRef(cfg.mailKey);
+  return `// Runs on the server only. Mount at POST /api/signup.
+${key ? `const mailKey = ${key}; // set this where you host the site, never in this file\n` : ''}
+export type SignupInput = { name: string; email: string; consent: boolean };
+export type SignupOutput = { id: string } | { errors: Record<string, string> };
+
+type Deps = {
+  db: { find(table: string, where: object): Promise<unknown>; insert(table: string, row: object): Promise<{ id: string }> };
+  emit(event: string, payload: object): Promise<void>;
+};
+
+export function validate(input: SignupInput) {
+  const errors: Record<string, string> = {};
+  if (!input.name?.trim()) errors.name = "Enter your name.";
+  if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test((input.email ?? "").trim())) errors.email = "Enter an email like name@example.com.";
+${cfg.consent ? '  if (!input.consent) errors.consent = "Tick the box so we may email you.";\n' : ''}  return errors;
+}
+
+export async function signup(input: SignupInput, { db, emit }: Deps): Promise<SignupOutput> {
+  const errors = validate(input);
+  if (Object.keys(errors).length) return { errors };
+
+  const email = input.email.trim().toLowerCase();
+  if (await db.find(${q(cfg.table)}, { email })) return { errors: { email: "This email is already on the list." } };
+
+  const { id } = await db.insert(${q(cfg.table)}, { name: input.name.trim(), email });
+  await emit(${q(cfg.event)}, { id${key ? ', mailConfigured: Boolean(mailKey)' : ''} });
+  return { id };
+}
+`;
+}
+const pageCss = () => ($('#pageCss')?.textContent || '').trim() + '\n';
+
+function generateFiles(project, doc) {
+  const d = cleanDoc(doc);
+  d.blocks = d.blocks.filter(b => !b.hidden); // hidden blocks stay in the project but not in the page
+  const types = [...new Set(d.blocks.map(b => b.type))];
+  const app = types.map(t => `import { ${BLOCKS[t].comp} } from "./blocks/${BLOCKS[t].comp}";\n`).join('')
+    + 'import "./page.css";\n\nexport default function Page() {\n  return (\n    <main className="pg">\n'
+    + d.blocks.map(b => {
+      const p = { ...BLOCKS[b.type].props(b.cfg), accent: hex(b.cfg.accent), on: onColour(b.cfg.accent) };
+      return `      <${BLOCKS[b.type].comp}\n${Object.entries(p).map(([k, v]) => '        ' + prop(k, v)).join('\n')}\n      />\n`;
+    }).join('') + '    </main>\n  );\n}\n';
+  const deps = { react: '^' + TARGET.react, 'react-dom': '^' + TARGET.react };
+  for (const a of d.addons) for (const [k, v] of Object.entries(ITEM(a.id)?.deps || {})) if (k !== 'react') deps[k] = v;
+  const files = [{ path: 'source/App.tsx', text: app }];
+  for (const t of types) files.push({ path: `source/blocks/${BLOCKS[t].comp}.tsx`, text: componentSource(t) });
+  const sign = d.blocks.find(b => b.type === 'signup');
+  if (sign) files.push({ path: 'source/server/signup.ts', text: serverSource(sign.cfg) });
+  const envs = [...new Set((q(d).match(/env:[A-Z][A-Z0-9_]*/g) || []).map(e => e.slice(4)))];
+  if (envs.length) files.push({ path: 'source/env.example', text: '# Names only. Put the values in your host\'s settings.\n' + envs.map(e => e + '=\n').join('') });
+  files.push({ path: 'source/page.css', text: pageCss() });
+  files.push({ path: 'source/package.json', text: JSON.stringify({ name: slug(project.name), private: true, dependencies: deps, devDependencies: { typescript: '^' + TARGET.typescript } }, null, 2) + '\n' });
+  return files;
+}
+function buildManifest(project, doc, version, files, driveFiles, at) {
+  const d = cleanDoc(doc), idOf = path => driveFiles.find(f => f.path === `Projects/${project.name}/${path}`)?.id ?? null;
+  return JSON.stringify({
+    schema: 1, project: { id: project.id, name: project.name, driveFolderId: project.folderId }, version,
+    exportedAt: at ? new Date(at).toISOString() : null, target: { framework: TARGET.framework, react: TARGET.react },
+    blocks: d.blocks.map(b => ({ instance: b.uid, block: 'blk_' + b.type, blockVersion: BLOCKS[b.type].v, driveFileId: idOf(`source/blocks/${BLOCKS[b.type].comp}.tsx`), ...(b.hidden ? { hidden: true } : {}), settings: b.cfg })),
+    addons: d.addons.map(a => ({ item: a.id, version: a.v })),
+    files: files.map(f => ({ path: f.path, bytes: bytes(f.text), driveFileId: idOf(f.path) }))
+  }, null, 2) + '\n';
+}
+
+/* 7. The library catalogue */
+const own = { label: 'Made in this library', url: '' };
+const mine = 'My own work. Free to reuse in my projects.';
+const ver = (v, note, needs = '>=18.0.0') => ({ v, note, needs });
+const blockItem = (id, desc, tags, source = own) => ({ id, cat: 'Blocks', name: BLOCKS[id].name, desc, tags, deps: {}, source, licence: mine,
+  inputs: BLOCKS[id].types, outputs: id === 'signup' ? '{ id } or { errors }, plus the signup.created event' : 'Rendered section',
+  versions: [ver(BLOCKS[id].v, 'Current version'), ver('1.0.0', 'First saved version')], text: componentSource(id), file: BLOCKS[id].comp + '.tsx' });
+const CATALOGUE = [
+  blockItem('nav', 'Site name, links and one button. Links wrap on small screens.', ['navigation', 'header']),
+  blockItem('hero', 'Large headline, short text, one button and a picture. Two layouts.', ['header', 'picture']),
+  blockItem('features', 'Two to four columns of short points, with a coloured rule above each.', ['content', 'grid']),
+  blockItem('pricing', 'Plans in a row, with the second one highlighted.', ['commerce', 'grid']),
+  blockItem('quote', 'One quote on a colour field, with a line for who said it.', ['content']),
+  blockItem('signup', 'Name and email form with a server handler that validates, saves and sends an event.', ['form', 'backend'], { label: 'Ideas from web.dev: Learn Forms', url: 'https://web.dev/learn/forms' }),
+  blockItem('gallery', 'Picture grid with captions and two to four columns.', ['picture', 'grid']),
+  blockItem('footer', 'Closing line and a few links.', ['navigation']),
+  { id: 'email-check', cat: 'Modules', name: 'Email check', desc: 'Tidies an email address and returns a clear message when it is not usable.', tags: ['form', 'backend'], deps: {}, inputs: 'value: string', outputs: '{ ok: boolean, email?: string, message?: string }', versions: [ver('1.1.0', 'Trims spaces and lowercases'), ver('1.0.0', 'First saved version')], source: own, licence: mine, size: 1846, file: 'email-check.ts' },
+  { id: 'record-store', cat: 'Modules', name: 'Record store', desc: 'Find and insert rows through one small interface, so a form does not care which database is behind it.', tags: ['backend', 'data'], deps: { kysely: '^0.27.0' }, inputs: 'table: string, row or filter: object', outputs: '{ id: string } or the matching row', versions: [ver('0.9.0', 'Adds a unique check'), ver('0.8.0', 'First saved version')], source: own, licence: 'My own work. Depends on Kysely (MIT).', size: 4310, file: 'record-store.ts' },
+  { id: 'tide-table', cat: 'Plugins', name: 'Tide table widget', desc: 'Shows high and low water for the day from a file you supply.', tags: ['data', 'widget'], deps: { react: '^17.0.0', moment: '^2.29.0' }, inputs: 'rows: { time, height }[]', outputs: 'Rendered table', versions: [ver('2.0.0-beta.1', 'Works with React 18 and later. Not fully tested.'), ver('1.3.0', 'Last version for React 17', '^17.0.0')], pick: '1.3.0', source: own, licence: 'My own work. Depends on Moment (MIT).', size: 9730, file: 'tide-table.tsx' },
+  { id: 'image-resize', cat: 'Plugins', name: 'Image resize step', desc: 'Makes three sizes of each picture when a project is built.', tags: ['picture', 'build'], deps: { sharp: '^0.33.0' }, inputs: 'folder: string, widths: number[]', outputs: 'Resized files and a size list', versions: [ver('1.0.1', 'Skips files that have not changed')], source: own, licence: 'My own work. Depends on sharp (Apache-2.0).', size: 3204, file: 'image-resize.ts' },
+  { id: 'club-site', cat: 'Templates', name: 'Club or hire site', desc: 'Seven sections for a small club or hire business, with a signup form near the end.', tags: ['site', 'form'], deps: {}, blocks: ['nav', 'hero', 'features', 'gallery', 'pricing', 'signup', 'footer'], inputs: 'Site name, pictures, prices', outputs: 'A page with seven blocks', versions: [ver('1.2.0', 'Adds pricing')], source: own, licence: mine, size: 5122, file: 'club-site.template.json' },
+  { id: 'one-event', cat: 'Templates', name: 'Single event page', desc: 'A short page for one date: headline, three facts and a form.', tags: ['site', 'event'], deps: {}, blocks: ['hero', 'features', 'signup', 'footer'], inputs: 'Event name, date, place', outputs: 'A page with four blocks', versions: [ver('1.0.0', 'First saved version')], source: own, licence: mine, size: 2988, file: 'one-event.template.json' },
+  { id: 'ref-dialog', cat: 'References', name: 'Dialog pattern, W3C', desc: 'How focus and the Escape key should behave in a dialog.', tags: ['accessibility'], deps: {}, inputs: 'none', outputs: 'none', versions: [ver('link', 'Link saved', '')], source: { label: 'w3.org dialog pattern', url: 'https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/' }, licence: 'Link only. Read it for ideas; its content is not copied into the library.', size: 412, file: 'dialog-pattern.link.json' },
+  { id: 'ref-react', cat: 'References', name: 'Thinking in React', desc: 'Splitting a page into components and deciding where state lives.', tags: ['code'], deps: {}, inputs: 'none', outputs: 'none', versions: [ver('link', 'Link saved', '')], source: { label: 'react.dev', url: 'https://react.dev/learn/thinking-in-react' }, licence: 'Link only. Read it for ideas; its content is not copied into the library.', size: 398, file: 'thinking-in-react.link.json' }
+];
+const CATS = ['Blocks', 'Modules', 'Plugins', 'Templates', 'References'];
+let S = null; // the store. Everything on screen is drawn from it. Set by seed().
+const ITEM = id => CATALOGUE.find(i => i.id === id) || S?.files.find(f => f.meta?.id === id)?.meta;
+const num = v => v.split('-')[0].split('.').map(Number);
+function satisfies(version, range) {
+  if (!range) return true;
+  const a = num(version), b = num(range.replace(/^\D+/, ''));
+  if (range[0] === '^') return a[0] === b[0];
+  for (let i = 0; i < 3; i++) if (a[i] !== b[i]) return a[i] > b[i];
+  return true;
+}
+const chosenVersion = i => i.versions.find(v => v.v === (S?.lib.pick[i.id] || i.pick)) || i.versions[0];
+const compatible = i => satisfies(TARGET.react, chosenVersion(i).needs);
+function aiDescription(i) {
+  const v = chosenVersion(i), f = S?.files.find(x => x.item === i.id), ref = i.cat === 'References';
+  return [`# ${i.name} (${i.cat.replace(/s$/, '')}, ${v.v})`, i.desc, '', `- Library ID: ${i.id}`, `- Drive file ID: ${f?.id || 'not stored'}`,
+    `- Framework: ${ref ? 'none' : 'React ' + v.needs + ', TypeScript'}`,
+    `- Dependencies: ${Object.entries(i.deps).map(e => e.join(' ')).join(', ') || 'none'}`, `- Inputs: ${i.inputs}`, `- Outputs: ${i.outputs}`, `- Tags: ${i.tags.join(', ')}`, `- Licence: ${i.licence}`,
+    ...(i.source.url ? [`- Source: ${i.source.url}`] : []),
+    ...(i.text ? ['', '## Source code', '', '```tsx', i.text + '```'] : []), '',
+    ref ? 'Use this for inspiration only. Do not copy its content.' : 'Keep secrets in environment variables. Do not write keys into source files.'].join('\n');
+}
+
+/* 8. The store and its starting content (sample data) */
+const ROOT = 'My Builder Library', ROOT_ID = fakeId('root'), ACCOUNT = 'you@example.com';
+const SUBS = ['source', 'assets', 'exports', 'versions'];
+const OUTSIDE = [
+  { name: 'Household budget.xlsx', size: 84213, dir: 'Household' },
+  { name: 'Price list 2026.pdf', size: 211904, dir: 'Work' },
+  { name: 'Slipway map.png', size: 684102, dir: 'Work' },
+  { name: 'Colour ideas.md', size: 3218, dir: 'Notes' },
+  { name: 'Lesson plan draft.docx', size: 46810, dir: 'Notes' }
+].map(f => ({ ...f, id: fakeId('outside/' + f.name) }));
+const OTHER = { usage: 9.12 * GB, drive: 3.41 * GB, trash: 212 * MB, limit: 15 * GB };
+const narrow = () => matchMedia('(max-width:899px)').matches;
+let uidCount = 0;
+const newBlock = (type, over = {}) => ({ uid: 'b' + (++uidCount), type, cfg: { ...BLOCKS[type].cfg, ...over } });
+const project = () => S.projects.find(p => p.id === S.project);
+const versionOf = (p, n) => p.versions.find(v => v.n === n);
+const folderTotal = (files, dir = '') => files.filter(f => !dir || f.path.startsWith(dir + '/')).reduce((a, f) => a + f.size, 0);
+const allDirs = () => ['Library', ...CATS.map(c => 'Library/' + c), 'Projects', ...S.projects.flatMap(p => ['Projects/' + p.name, ...SUBS.map(s => `Projects/${p.name}/${s}`)])];
+const dirOf = path => path.slice(0, path.lastIndexOf('/'));
+const nameOf = path => path.slice(path.lastIndexOf('/') + 1);
+const note = (text, at = Date.now()) => { S.log.unshift({ at, text }); S.log.length = Math.min(S.log.length, 12); };
+
+function putFile(path, size, at, extra = {}) {
+  let f = S.files.find(x => x.path === path);
+  if (f) Object.assign(f, { size, at, state: 'synced' }, extra);
+  else S.files.push(f = { id: fakeId(path), path, size, at, state: 'synced', ...extra });
+  return f;
+}
+function describeChange(before, after) {
+  const count = d => { const c = {}; for (const b of d.blocks) c[b.type] = (c[b.type] || 0) + 1; return c; };
+  const a = count(before), b = count(after), added = [], gone = [];
+  for (const t in BLOCKS) { if ((b[t] || 0) > (a[t] || 0)) added.push(BLOCKS[t].name.toLowerCase()); if ((b[t] || 0) < (a[t] || 0)) gone.push(BLOCKS[t].name.toLowerCase()); }
+  return [added.length && 'Added ' + added.join(', '), gone.length && 'Removed ' + gone.join(', ')].filter(Boolean).join('. ') || (q(before) === q(after) ? 'No changes' : 'Edited settings or order');
+}
+/* Writes source, snapshot and export bundle, and adds the version. */
+function writeVersion(p, doc, files, at) {
+  const clean = cleanDoc(doc), n = (p.versions.at(-1)?.n || 0) + 1, base = `Projects/${p.name}/`, keep = new Set(files.map(f => base + f.path));
+  S.files = S.files.filter(f => !f.path.startsWith(base + 'source/') || keep.has(f.path));
+  const written = files.map(f => putFile(base + f.path, bytes(f.text), at));
+  written.push(putFile(`${base}versions/v${n}.json`, bytes(JSON.stringify({ version: n, doc: clean }, null, 2)), at));
+  written.push(putFile(`${base}exports/v${n}-bundle.json`, bytes(JSON.stringify({ version: n, files }, null, 2)), at));
+  p.versions.push({ n, at, note: describeChange(p.versions.at(-1)?.doc || { blocks: [], addons: [] }, clean), doc: clean });
+  p.base = n;
+  return written;
+}
+const writeManifest = (p, doc, n, files, at) => putFile(`Projects/${p.name}/manifest.json`, bytes(buildManifest(p, doc, n, files, S.files, at)), at);
+const openHistory = (p, label) => { p.hist = [{ doc: q(p.doc), label, type: 'open', base: p.base }]; p.pos = 0; };
+function makeProject(name, folder) {
+  const p = { id: 'p' + (S.projects.length + 1), name, folder, folderId: fakeId('dir:Projects/' + name), locked: false, at: Date.now(), base: 0, versions: [], comments: [], doc: { blocks: [], addons: [] } };
+  openHistory(p, 'Empty page'); S.projects.push(p);
+  return p;
+}
+
+function seed() {
+  uidCount = 0;
+  const now = Date.now(), day = 864e5, slim = narrow();
+  S = {
+    v: 2, view: 'builder', mode: 'edit', width: innerWidth < 560 ? 'phone' : 'desktop', zoom: 'fit', codeFile: 'source/App.tsx', project: 'p1', tabs: ['p1', 'p2'], sel: null,
+    data: !slim, dataTab: 'projects', folder: 'f1', find: null, scan: false, browser: innerWidth >= 1400, details: !slim, talk: false, ribbon: 'Blocks', replay: false, menu: null,
+    folders: [{ id: 'f1', name: 'Websites' }, { id: 'f2', name: 'Experiments' }],
+    projects: [], files: [], catalogue: CATALOGUE.map(i => i.id), fresh: [], log: [], rows: [], run: blankRun(),
+    lib: { q: '', cat: 'All', tag: '', sel: 'signup', pick: {} },
+    drive: { status: 'ok', quotaMode: 'ok', quota: null, sel: null, closed: {}, boundary: null, rebuild: null },
+    exp: null, dialog: null, toast: ''
+  };
+  for (const i of CATALOGUE) putFile(`Library/${i.cat}/${i.file}`, i.size || bytes(i.text), now - 20 * day, { item: i.id });
+  const save = (p, blocks, at, addons = []) => { const doc = { blocks, addons }, files = generateFiles(p, doc); writeVersion(p, doc, files, at); writeManifest(p, doc, p.base, files, at); p.doc = copyOf(doc); p.at = at; openHistory(p, 'Opened v' + p.base); };
+  const pics = (p, ids, at) => ids.forEach(id => putFile(`Projects/${p.name}/assets/${id}.svg`, bytes(scene(id)), at));
+  const B = newBlock;
+  const p1 = makeProject('Tidewater Kayaks', 'f1'), nav = B('nav'), foot = B('footer'), gal = B('gallery'), price = B('pricing');
+  pics(p1, Object.keys(SCENES), now - 9 * day);
+  save(p1, [nav, foot], now - 9 * day);
+  save(p1, [nav, gal, foot], now - 6 * day);
+  save(p1, [nav, gal, price, foot], now - day - 5e6, [{ id: 'email-check', v: '1.1.0' }]);
+  p1.comments.push({ at: now - day, text: 'Check the tandem price before the season starts.' });
+  const quick = (name, folder, accent, days, locked, sets) => {
+    const p = makeProject(name, folder), a = { accent };
+    pics(p, ['boathouse'], now - days * day);
+    sets.forEach((s, k) => save(p, s(a), now - (days - k * 2) * day - k * 4e6));
+    p.locked = locked;
+  };
+  quick('Repair Cafe', 'f1', '#5b3a78', 14, false, [a => [B('nav', { brand: 'Repair Cafe', links: 'Dates, Bring along', button: 'Get reminders', ...a }), B('features', { heading: 'What people bring', items: 'Lamps and toasters | We test, open and mend small electrical things.\nClothes | Zips, hems and holes.\nBikes | Brakes, gears and punctures.', ...a }), B('signup', { heading: 'Get a reminder before each session', text: 'One email the week before.', button: 'Remind me', ...a }), B('footer', { text: 'Repair Cafe, first Saturday of the month', links: 'Dates' })]]);
+  quick('Allotment Open Day', 'f1', '#4c6b1f', 31, true, [a => [B('hero', { headline: 'Open day on the allotments', text: 'Plots, seed swap and tea from ten until two.', button: '', picture: 'quiet-cove', ...a }), B('footer', { text: 'Allotment open day', links: '' })], a => [B('hero', { headline: 'Open day on the allotments', text: 'Plots, seed swap and tea from ten until two.', button: '', picture: 'quiet-cove', ...a }), B('features', { heading: 'What is on', items: 'Seed swap | Bring labelled packets.\nPlot walk | Every half hour from the gate.\nTea | By the shed.', ...a }), B('footer', { text: 'Allotment open day', links: '' })]]);
+  quick('Print Studio', 'f1', '#8a2f4f', 22, false, [a => [B('nav', { brand: 'Print Studio', links: 'Classes, Prices', button: '', ...a }), B('pricing', { heading: 'Studio time', plans: 'Evening | £14 | Bring your own paper\nSaturday | £26 | Press and inks included', button: '', ...a }), B('footer', { text: 'Print Studio', links: 'Prices' })]]);
+  quick('Form test', 'f2', '#2a4a6b', 5, false, [a => [B('signup', { heading: 'Test form', text: 'Used to try the validation rules.', ...a })]]);
+  for (const d of allDirs()) if (/^Library\/./.test(d) || (/^Projects\/[^/]+$/.test(d) && d !== 'Projects/' + p1.name)) S.drive.closed[d] = 1;
+  S.drive.quota = readQuota(now - 38 * 60e3);
+  note('Connected and root folder checked', now - 38 * 60e3);
+}
+const blankRun = () => ({ values: {}, errors: {}, ok: null, input: null });
+function readQuota(at) {
+  const t = folderTotal(S.files);
+  return { at, usage: OTHER.usage + t, drive: OTHER.drive + t, trash: OTHER.trash, limit: OTHER.limit };
+}
+
+/* 9. Changing the page. Every edit goes through commit(), which adds one marker to the timeline. */
+let lastEdit = '';
+function commit(label, type, change, key = '', force = false) {
+  const p = project();
+  if (p.locked && !force) { toast('This project is read-only. Change it to Editable in the file panel.'); return false; }
+  const before = q(p.doc);
+  change(p.doc);
+  const after = q(p.doc);
+  if (after === before) return false;
+  if (key && key === lastEdit && p.pos === p.hist.length - 1 && p.pos) p.hist[p.pos].doc = after;
+  else { p.hist.length = p.pos + 1; p.hist.push({ doc: after, label, type, base: p.base }); if (p.hist.length > 80) p.hist.splice(1, 1); p.pos = p.hist.length - 1; }
+  lastEdit = key;
+  return true;
+}
+function scrub(i) {
+  const p = project();
+  p.pos = Math.max(0, Math.min(p.hist.length - 1, i)); p.doc = JSON.parse(p.hist[p.pos].doc); p.base = p.hist[p.pos].base; lastEdit = '';
+  if (!p.doc.blocks.some(b => b.uid === S.sel)) S.sel = null;
+}
+async function replay() {
+  const s = S;
+  if (s.replay) { s.replay = false; return; }
+  s.replay = true; s.sel = null;
+  if (project().pos === project().hist.length - 1) scrub(0);
+  render();
+  while (s.replay && S === s && project().pos < project().hist.length - 1) { await pace(650); if (!s.replay || S !== s) return; scrub(project().pos + 1); render(); }
+  s.replay = false; render();
+}
+const blockOf = uid => project().doc.blocks.find(b => b.uid === uid);
+const nameFor = uid => BLOCKS[blockOf(uid)?.type]?.name || 'Block';
+function addBlock(type, index) {
+  const nav = project().doc.blocks.find(x => x.type === 'nav'), b = newBlock(type, nav && ['hero', 'pricing'].includes(type) ? { accent: nav.cfg.accent } : {});
+  const ok = commit('Added ' + BLOCKS[type].name, type, d => {
+    let i = index;
+    if (i == null) { const s = d.blocks.findIndex(x => x.uid === S.sel); i = s >= 0 ? s + 1 : d.blocks.at(-1)?.type === 'footer' && type !== 'footer' ? d.blocks.length - 1 : d.blocks.length; }
+    d.blocks.splice(i, 0, b);
+  });
+  if (ok) S.sel = b.uid;
+  return ok ? b : null;
+}
+function moveBlock(uid, index) {
+  commit('Moved ' + nameFor(uid), blockOf(uid)?.type, d => { const i = d.blocks.findIndex(b => b.uid === uid); if (i < 0) return; const [b] = d.blocks.splice(i, 1); d.blocks.splice(Math.max(0, Math.min(d.blocks.length, index > i ? index - 1 : index)), 0, b); });
+  S.sel = uid;
+}
+const nudge = (uid, by) => { const n = project().doc.blocks.length, i = project().doc.blocks.findIndex(b => b.uid === uid); if (i >= 0 && i + by >= 0 && i + by < n) moveBlock(uid, by < 0 ? i - 1 : i + 2); };
+const removeBlock = uid => { if (commit('Removed ' + nameFor(uid), blockOf(uid)?.type, d => { d.blocks = d.blocks.filter(b => b.uid !== uid); })) { if (S.sel === uid) S.sel = null; toast('Block removed. Undo brings it back.'); } };
+const setCfg = (uid, k, v) => commit('Edited ' + nameFor(uid), blockOf(uid)?.type, d => { const b = d.blocks.find(x => x.uid === uid); if (b) b.cfg[k] = v; }, uid + '.' + k);
+function restoreVersion(n) {
+  const p = project(), v = versionOf(p, n);
+  p.base = n;
+  if (!commit('Opened v' + n, 'open', d => { d.blocks = copyOf(v.doc.blocks); d.addons = copyOf(v.doc.addons); }, '', true)) p.hist[p.pos].base = n;
+  S.sel = null;
+}
+const isDirty = p => q(cleanDoc(p.doc)) !== q(versionOf(p, p.base)?.doc || { blocks: [], addons: [] });
+
+/* 10. Drive, simulated */
+const pace = ms => new Promise(r => setTimeout(r, D.fast ? 0 : ms));
+function driveReady() {
+  if (S.drive.status === 'ok') return true;
+  S.dialog = { type: 'reconnect' };
+  return false;
+}
+/* The one-folder rule: walk up the parents and see whether they reach the root folder ID. */
+function parentChain(id) {
+  const f = S.files.find(x => x.id === id);
+  if (f) { const parts = dirOf(f.path).split('/'); return { name: nameOf(f.path), size: f.size, chain: [...parts.map((n, i) => ({ name: n, id: fakeId('dir:' + parts.slice(0, i + 1).join('/')) })).reverse(), { name: ROOT, id: ROOT_ID }] }; }
+  const o = OUTSIDE.find(x => x.id === id);
+  return { name: o?.name || 'Unknown', size: o?.size || 0, chain: [{ name: o?.dir || '?', id: fakeId('outside:' + o?.dir) }, { name: 'My Drive', id: 'my-drive-root' }] };
+}
+function driveRead(id) {
+  const t = parentChain(id), ok = t.chain.some(c => c.id === ROOT_ID);
+  return { ok, name: t.name, size: t.size, trail: [t.name, ...t.chain.map(c => c.name)].join(' > '), message: ok ? `Allowed: inside the root folder. Read ${fmtSize(t.size)}.` : DRIVE_FACTS.guardRefusal };
+}
+const EXPORT_STEPS = ['Generate files', 'Secret check', 'Write snapshot', 'Update manifest'];
+let exportPromise = null;
+function exportProject() {
+  if (exportPromise) return exportPromise;
+  if (!driveReady()) return Promise.resolve();
+  if (!project().doc.blocks.length) { toast('Add a block before exporting'); return Promise.resolve(); }
+  return exportPromise = runExport().finally(() => { exportPromise = null; render(); });
+}
+async function runExport() {
+  const s = S, p = project(), doc = copyOf(p.doc), n = (p.versions.at(-1)?.n || 0) + 1;
+  const e = s.exp = { n, pid: p.id, project: p.name, step: 0, done: [], state: 'running' };
+  const next = async text => { e.done.push(text); e.step++; render(); await pace(650); return S === s; };
+  const fail = text => { e.state = 'failed'; e.error = text; render(); };
+  render(); await pace(500); if (S !== s) return;
+  const files = generateFiles(p, doc);
+  if (!await next(`${plural(files.length, 'file')}, ${fmtSize(files.reduce((a, f) => a + bytes(f.text), 0))}`)) return;
+  const check = secretCheck(files, doc);
+  if (check.leaks.length) return fail('A key was found in ' + check.leaks.join(', ') + '. Nothing was written.');
+  if (!await next(check.replaced ? `${plural(check.replaced, 'key')} swapped for a variable name` : `${plural(check.scanned, 'file')} checked, no keys`)) return;
+  if (s.drive.status !== 'ok') return fail('Drive access ended before the snapshot was written. Reconnect, then export again.');
+  const at = Date.now(), written = writeVersion(p, doc, files, at);
+  p.at = at;
+  if (p.hist[p.pos].doc === q(doc)) p.hist[p.pos].base = n;
+  written.forEach(f => { f.state = 'syncing'; });
+  s.fresh = written.map(f => f.id);
+  if (!await next(`v${n}, ${plural(written.length, 'file')} written`)) return;
+  const m = writeManifest(p, doc, n, files, at);
+  s.fresh.push(m.id); written.forEach(f => { f.state = 'synced'; });
+  e.done.push(`${plural(doc.blocks.length, 'block')} recorded`); e.step++; e.state = 'done';
+  note(`Exported ${p.name} v${n}`);
+}
+async function checkBoundary() {
+  if (!driveReady()) return;
+  const s = S;
+  s.drive.boundary = { busy: true }; render(); await pace(700); if (S !== s) return;
+  const inside = s.files.find(f => f.path === `Projects/${project().name}/manifest.json`) || s.files[0];
+  s.drive.boundary = { inside: driveRead(inside.id), outside: driveRead(OUTSIDE[0].id) };
+  note('Folder guard blocked ' + OUTSIDE[0].name); render();
+}
+async function rebuildCatalogue() {
+  if (!driveReady() || S.drive.rebuild?.busy) return;
+  const s = S, found = s.files.filter(f => f.item);
+  s.catalogue = []; s.drive.rebuild = { busy: true, done: 0, total: found.length }; render();
+  for (const f of found) { await pace(90); if (S !== s) return; s.catalogue.push(f.item); s.drive.rebuild.done++; render(); }
+  s.drive.rebuild = { done: found.length, total: found.length, manifests: s.files.filter(f => /^Projects\/[^/]+\/manifest\.json$/.test(f.path)).length };
+  note(`Rebuilt catalogue: ${plural(found.length, 'item')}`); render();
+}
+async function upload(path, size, extra) {
+  const s = S, f = putFile(path, size, Date.now(), { ...extra, state: 'syncing' });
+  s.fresh = [f.id]; s.drive.sel = f.id; render(); await pace(1400); if (S !== s) return;
+  f.state = 'synced'; note('Uploaded ' + nameOf(path)); render();
+}
+async function rescan() {
+  if (!driveReady() || S.scan) return;
+  const s = S; s.scan = true; render(); await pace(900); if (S !== s) return;
+  s.scan = false; toast(`${plural(s.files.length, 'file')} checked. Everything matches.`); render();
+}
+
+/* 11. The signup form's behaviour in Preview, matching the generated server file */
+function submitSignup(cfg) {
+  const v = S.run.values, input = { name: (v.name || '').trim(), email: (v.email || '').trim().toLowerCase(), consent: !!v.consent }, errors = {};
+  if (!input.name) errors.name = 'Enter your name.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(input.email)) errors.email = 'Enter an email like name@example.com.';
+  if (cfg.consent && !input.consent) errors.consent = 'Tick the box so we may email you.';
+  if (!Object.keys(errors).length && S.rows.some(r => r.email === input.email)) errors.email = 'This email is already on the list.';
+  Object.assign(S.run, { input, errors, ok: null });
+  if (Object.keys(errors).length) return;
+  const row = { id: 'm_' + (1041 + S.rows.length), name: input.name, email: input.email };
+  S.rows.push(row); S.run.ok = row; S.run.values = {};
+}
+
+/* 12. Drawing. Each region is redrawn from the store and only touched when its HTML changed. */
+const drawn = {};
+let toastTimer = 0;
+function toast(text) { S.toast = text; clearTimeout(toastTimer); toastTimer = setTimeout(() => { S.toast = ''; render(); }, 3800); }
+function focusKey(el) {
+  if (!el || el === document.body) return '';
+  if (el.id) return '#' + CSS.escape(el.id);
+  if (el.dataset?.act) return `[data-act="${el.dataset.act}"]` + (el.dataset.arg != null ? `[data-arg="${CSS.escape(el.dataset.arg)}"]` : '');
+  return '';
+}
+function setHTML(id, html) {
+  if (drawn[id] === html) return;
+  drawn[id] = html;
+  const el = $('#' + id), act = document.activeElement, inside = el.contains(act) && act !== el;
+  const key = inside ? focusKey(act) : '', at = inside && /text|email|area/.test(act.type) ? act.selectionStart : null, scrolls = {};
+  $$('[data-scroll]', el).forEach(x => { scrolls[x.dataset.scroll] = [x.scrollTop, x.scrollLeft]; });
+  el.innerHTML = html;
+  $$('[data-scroll]', el).forEach(x => { const s = scrolls[x.dataset.scroll]; if (s) { x.scrollTop = s[0]; x.scrollLeft = s[1]; } });
+  const back = key && $(key, el);
+  if (back) { back.focus({ preventScroll: true }); if (at != null) try { back.setSelectionRange(at, at); } catch { /* not a text field */ } }
+}
+const btn = (act, text, arg = '', cls = '', more = '') => `<button class="btn ${cls}" data-act="${act}" data-arg="${esc(arg)}" ${more}>${text}</button>`;
+const icon = (act, name, label, arg = '', more = '', cls = '') => `<button class="ic ${cls}" data-act="${act}" data-arg="${esc(arg)}" aria-label="${esc(label)}" title="${esc(label)}" ${more}>${ico(name)}</button>`;
+const dis = c => c ? '' : 'disabled';
+
+/* How much canvas the floating panels take, and the zoom that fits what is left. */
+function canvasBox() {
+  const w = $('#work').clientWidth, right = S.details && w >= 760 ? 306 : 0, left = S.browser && S.mode === 'edit' && w >= 1000 ? 232 : 0;
+  const base = S.width === 'phone' ? 375 : 900, pad = 18, room = w - left - right - pad * 2 - (S.width === 'phone' ? 16 : 0);
+  const fit = Math.max(.25, Math.min(1, room / base));
+  return { left: left + pad, right: right + pad, top: S.mode === 'edit' && !left || !right ? 64 : 18, base, zoom: S.zoom === 'fit' ? fit : S.zoom };
+}
+function render(skip = '') {
+  $('#app').classList.toggle('shut', !S.data);
+  setHTML('data', dataHTML()); setHTML('strip', stripHTML()); setHTML('ribbon', ribbonHTML()); setHTML('report', exportCard());
+  if (skip !== 'main') setHTML('main', S.view === 'builder' ? builderHTML() : S.view === 'library' ? libraryHTML() : driveHTML());
+  const builder = S.view === 'builder', edit = builder && S.mode === 'edit';
+  const panel = (id, show, open, act, title, body) => {
+    const el = $('#' + id); el.hidden = !show; el.classList.toggle('open', open);
+    if (show) setHTML(id, `<button class="h" data-act="${act}" aria-expanded="${open}"><h2>${title}</h2>${ico('car')}</button>${open ? `<div class="b" data-scroll="${id}">${body()}</div>` : ''}`);
+  };
+  panel('browser', edit, S.browser, 'browser', 'Browser', browserHTML);
+  panel('comments', edit, S.talk, 'talk', `Comments (${project().comments.length})`, commentsHTML);
+  if (skip !== 'side') { const [title, body] = sideHTML(); panel('side', S.details || builder, S.details, 'details', title, () => body); } else drawn.side = null;
+  $('#viewbar').hidden = !builder; if (builder) setHTML('viewbar', viewbarHTML());
+  setHTML('foot', footHTML()); setHTML('toast', esc(S.toast));
+  renderMenu(); renderDialog(); fitShots();
+}
+const fitShots = () => $$('.shot .zoom').forEach(z => { const w = z.parentNode.clientWidth; if (w) z.parentNode.style.setProperty('--z', w / 800); });
+
+/* File panel */
+const mini = doc => `<span class="mini" aria-hidden="true">${doc.blocks.filter(b => !b.hidden).map(b => `<i class="${b.type}"></i>`).join('')}</span>`;
+function dataHTML() {
+  const lib = S.dataTab === 'library', f = (S.find || '').toLowerCase(), folder = S.folders.find(x => x.id === S.folder);
+  const list = S.projects.filter(p => f ? p.name.toLowerCase().includes(f) : p.folder === S.folder), its = items().filter(i => !f || (i.name + ' ' + i.tags.join(' ')).toLowerCase().includes(f));
+  const card = p => {
+    const busy = S.files.some(x => x.state === 'syncing' && x.path.startsWith(`Projects/${p.name}/`)) || S.exp?.state === 'running' && S.exp.pid === p.id;
+    return `<div class="cd ${p.id === S.project ? 'on' : ''}"><button class="op" data-act="project" data-arg="${p.id}" aria-current="${p.id === S.project}"><span class="thumb">${mini(p.doc)}${busy ? '<span class="spin"></span>' : ''}</span><span><b>${esc(p.name)}</b><small>${busy ? 'Syncing' : fmtDate(p.at)}${isDirty(p) && !busy ? ', edited' : ''}</small></span></button>
+<span class="st"><select id="lock-${p.id}" data-lock="${p.id}" aria-label="Access to ${esc(p.name)}"><option value="">Editable</option><option value="1" ${p.locked ? 'selected' : ''}>Read-only</option></select></span>
+<span class="vr">${p.versions.length ? `<select id="ver-${p.id}" data-ver="${p.id}" aria-label="Version of ${esc(p.name)}">${[...p.versions].reverse().map(v => `<option value="${v.n}" ${v.n === p.base ? 'selected' : ''}>V${v.n}</option>`).join('')}</select>` : ''}</span></div>`;
+  };
+  const body = lib ? CATS.map(c => { const l = its.filter(i => i.cat === c); return l.length ? `<h2>${c}</h2>` + l.map(i => `<button class="li" data-act="openItem" data-arg="${esc(i.id)}" aria-pressed="${S.view === 'library' && S.lib.sel === i.id}"><span class="thumb">${shot(i)}</span><span><b>${esc(i.name)}</b><small>${esc(chosenVersion(i).v)}</small></span></button>`).join('') : ''; }).join('')
+    : f || folder ? list.map(card).join('') || '<p class="small soft" style="padding:8px">No projects here yet.</p>'
+    : S.folders.map(x => `<button class="fold" data-act="folder" data-arg="${x.id}">${ico('folder')}${esc(x.name)}<small>${plural(S.projects.filter(p => p.folder === x.id).length, 'project')}</small></button>`).join('');
+  return `<div class="dh"><h1><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#142033"/><path d="M6 7h16v5H6z" fill="#fff"/><path d="M6 14h7v7H6zM15 14h7v7h-7z" fill="#5fb8ac"/></svg>${ROOT}</h1>${icon('rescan', 'refresh', 'Check Drive for changes')}${icon('finder', 'search', 'Find in this panel', '', `aria-pressed="${S.find != null}"`)}${icon('data', 'x', 'Close file panel')}</div>
+<div class="dt" role="group" aria-label="Show"><button data-act="dataTab" data-arg="projects" aria-pressed="${!lib}">Projects</button><button data-act="dataTab" data-arg="library" aria-pressed="${lib}">Library</button></div>
+<div class="da">${btn('import', 'Import', '', 'go')}${btn('newFolder', 'New folder')}</div>
+${S.find != null ? `<div class="df"><input id="find" type="text" value="${esc(S.find)}" placeholder="Find by name" aria-label="Find by name" autocomplete="off"></div>` : ''}
+<div class="crumb">${icon('folder', 'home', 'All folders')}${lib ? ico('car') + '<span>Library</span>' : f ? ico('car') + '<span>Results</span>' : folder ? ico('car') + `<span>${esc(folder.name)}</span>` : '<span>All folders</span>'}<span class="n" role="status">${S.scan ? 'Checking' : plural(S.files.length, 'file')}</span></div>
+<div class="list" data-scroll="list">${body}</div>`;
+}
+
+/* Top strip */
+function stripHTML() {
+  const p = project(), d = S.drive, busy = S.files.some(f => f.state === 'syncing'), bad = S.files.some(f => f.state === 'error');
+  const say = d.status === 'expired' ? 'Drive access ended' : d.status === 'off' ? 'Drive disconnected' : bad ? 'An upload failed' : busy ? 'Syncing to Drive' : 'Drive is up to date';
+  return icon('data', 'grid', S.data ? 'Hide file panel' : 'Show file panel', '', `aria-pressed="${S.data}"`) + icon('menu', 'file', 'File menu', 'file', `aria-expanded="${S.menu?.type === 'file'}"`)
+    + icon('export', 'save', 'Save a version to Drive', '', `id="saveBtn" ${dis(S.exp?.state !== 'running')}`) + icon('undo', 'undo', 'Undo', '', dis(p.pos), 'wide') + icon('redo', 'redo', 'Redo', '', dis(p.pos < p.hist.length - 1), 'wide')
+    + `<div class="tabs" data-scroll="tabs">${S.tabs.map(id => { const t = S.projects.find(x => x.id === id), on = id === S.project; return `<div class="tab ${on ? 'on' : ''}"><button data-act="project" data-arg="${id}" ${on ? 'aria-current="page"' : ''}>${esc(t.name)}${t.base ? ' v' + t.base : ''}${isDirty(t) ? ' *' : ''}</button>${icon('closeTab', 'x', 'Close ' + t.name, id, dis(S.tabs.length > 1))}</div>`; }).join('')}${icon('newProject', 'plus', 'New project')}</div>`
+    + icon('view', 'cloud', say, 'drive', 'id="status"', 'sync ' + (d.status === 'off' ? 'off' : d.status !== 'ok' || bad ? 'warn' : '')) + icon('help', 'help', 'Help', '', '', 'wide') + `<button class="ic" data-act="account" aria-label="Account ${ACCOUNT}" title="${ACCOUNT}"><span class="me">Y</span></button>`;
+}
+
+/* Ribbon: tabs choose the groups, every icon runs an action */
+const RIBBON_TABS = ['Blocks', 'Modules', 'Plugins', 'Templates', 'Logic'];
+function ribbonGroups() {
+  const p = project(), sel = S.view === 'builder' && S.mode === 'edit' ? S.sel : null, i = p.doc.blocks.findIndex(b => b.uid === sel), n = p.doc.blocks.length;
+  const big = (act, name, label, arg = '', on = true) => `<button class="big" data-act="${act}" data-arg="${esc(arg)}" ${dis(on)}>${ico(name)}${label}</button>`;
+  const chip = t => `<button class="big" data-act="add" data-arg="${t}" data-chip="${t}" title="${BLOCKS[t].name}: drag onto the page, or click to add">${glyph(t)}${{ features: 'Features', signup: 'Signup' }[t] || BLOCKS[t].name}</button>`;
+  const insert = ['Insert', big('import', 'into', 'Import') + big('browse', 'search', 'Library', S.ribbon === 'Logic' ? 'Modules' : S.ribbon)];
+  const out = ['Export', big('export', 'out', 'To Drive', '', n > 0 && S.exp?.state !== 'running') + big('copyAll', 'copy', 'Copy code', '', n > 0)];
+  const inspect = ['Inspect', big('mode', 'eye', 'Preview', 'preview') + big('check', 'shield', 'Secret check')];
+  const things = (cat, name) => items().filter(x => x.cat === cat && !x.id.startsWith('import-')).map(x => big('addItem', name, x.name, x.id, !p.doc.addons.some(a => a.id === x.id))).join('');
+  return {
+    Blocks: [['Create', Object.keys(BLOCKS).map(chip).join('')], ['Modify', big('up', 'up', 'Up', sel || '', i > 0) + big('down', 'down', 'Down', sel || '', i >= 0 && i < n - 1) + big('dup', 'copy', 'Copy', sel || '', i >= 0) + big('remove', 'bin', 'Remove', sel || '', i >= 0)],
+      ['Configure', big('configure', 'sliders', 'Settings', '', i >= 0) + big('configure', 'drop', 'Colour', 'accent', i >= 0 && BLOCKS[p.doc.blocks[i].type].fields.includes(accent))], inspect, insert, out],
+    Modules: [['Create', things('Modules', 'table')], ['Modify', big('dropAddons', 'bin', 'Remove all', '', p.doc.addons.length > 0)], ['Inspect', big('deps', 'page', 'Dependencies') + big('check', 'shield', 'Secret check')], insert, out],
+    Plugins: [['Create', things('Plugins', 'bolt')], ['Modify', big('dropAddons', 'bin', 'Remove all', '', p.doc.addons.length > 0)], ['Inspect', big('deps', 'page', 'Dependencies') + big('check', 'shield', 'Secret check')], insert, out],
+    Templates: [['Create', things('Templates', 'page')], ['Modify', big('clearPage', 'bin', 'Clear page', '', n > 0)], inspect, insert, out],
+    Logic: [['Create', chip('signup')], ['Configure', big('logic', 'table', 'Data table', 'table') + big('logic', 'bolt', 'Event', 'event') + big('logic', 'key', 'Mail key', 'mailKey') + big('logic', 'tick', 'Consent', 'consent')], ['Inspect', big('testForm', 'play', 'Test form') + big('server', 'code', 'Server code') + big('check', 'shield', 'Secret check')], insert, out]
+  }[S.ribbon];
+}
+function ribbonHTML() {
+  return `<button class="ws" id="ws" data-act="menu" data-arg="ws" aria-label="Workspace: ${S.view}" aria-expanded="${S.menu?.type === 'ws'}">${{ builder: 'Builder', library: 'Library', drive: 'Drive' }[S.view]}${ico('car')}</button>
+<div class="rb"><div class="rt" role="group" aria-label="Tools" data-scroll="rt">${RIBBON_TABS.map(t => `<button data-act="ribbon" data-arg="${t}" aria-pressed="${t === S.ribbon}">${t}</button>`).join('')}</div>
+<div class="rg" data-scroll="ribbon-${S.ribbon}">${ribbonGroups().map(([t, b]) => `<div class="gp" role="group" aria-label="${t}"><div>${b}</div><p aria-hidden="true">${t}</p></div>`).join('')}</div></div>`;
+}
+const MENUS = {
+  ws: () => [['view', 'builder', 'Builder', 'page'], ['view', 'library', 'Library', 'grid'], ['view', 'drive', 'Drive', 'cloud']],
+  file: () => [['newProject', '', 'New project', 'plus'], ['export', '', 'Save a version to Drive', 'save'], ['import', '', 'Import a file from Drive', 'into'], ['copyManifest', '', 'Copy manifest', 'copy'], ['undo', '', 'Undo', 'undo'], ['redo', '', 'Redo', 'redo'], ['help', '', 'Help', 'help']]
+};
+function renderMenu() {
+  const m = $('#menu');
+  if (!S.menu) { m.hidden = true; return; }
+  setHTML('menu', MENUS[S.menu.type]().map(([a, g, t, i]) => `<button data-act="${a}" data-arg="${g}" ${a === 'view' && g === S.view ? 'aria-current="true"' : ''}>${ico(i)}${t}</button>`).join(''));
+  m.style.left = Math.min(S.menu.x, innerWidth - 232) + 'px'; m.style.top = S.menu.y + 'px'; m.hidden = false;
+}
+
+/* Builder */
+function exportCard() {
+  const e = S.exp;
+  if (!e) return '';
+  const head = e.state === 'done' ? `${esc(e.project)} v${e.n} is in Drive` : e.state === 'failed' ? 'Export stopped' : `Exporting ${esc(e.project)} v${e.n}`;
+  return `<div class="exp" role="status"><div class="row"><b style="margin-right:auto">${head}</b>${e.state === 'done' && S.view !== 'drive' ? btn('view', 'See the files', 'drive') : ''}${e.state !== 'running' ? icon('exportClose', 'x', 'Close export report') : ''}</div>
+<ol>${EXPORT_STEPS.map((t, i) => `<li class="${i < e.step ? 'ok' : i === e.step ? 'on' : ''}"><b>${t}</b>${esc(e.done[i] || (i === e.step ? (e.error || 'Working') : 'Waiting'))}</li>`).join('')}</ol></div>`;
+}
+const projectFiles = () => { const p = project(), files = generateFiles(p, p.doc), live = isDirty(p) || !p.base; return [...files, { path: 'manifest.json', text: buildManifest(p, p.doc, live ? 'not exported yet' : p.base, files, S.files, live ? 0 : versionOf(p, p.base).at) }]; };
+const openFile = files => files.find(x => x.path === S.codeFile) || files[0];
+const colourCode = text => text.split(/(\/\/[^\n]*|\/\*[\s\S]*?\*\/|"(?:[^"\\\n]|\\.)*"|process\.env\.[A-Z0-9_]+|\b(?:import|from|export|default|function|return|const|type|async|await|if|new)\b)/).map((t, i) => i % 2 ? `<span class="${/^\/[/*]/.test(t) ? 'c' : t[0] === '"' ? 's' : t.startsWith('process') ? 'e' : 'k'}">${esc(t)}</span>` : esc(t)).join('');
+function builderHTML() {
+  const p = project(), box = canvasBox();
+  if (S.mode === 'code') {
+    const files = projectFiles(), f = openFile(files);
+    return `<div class="files" data-scroll="files" role="group" aria-label="Generated files" style="padding-right:${box.right}px">${files.map(x => `<button data-act="codeFile" data-arg="${esc(x.path)}" aria-pressed="${x === f}">${esc(nameOf('/' + x.path))}</button>`).join('')}</div>
+<pre class="code" data-scroll="code" tabindex="0" aria-label="${esc(f.path)}" style="padding-right:${box.right}px">${colourCode(f.text)}</pre>`;
+  }
+  const edit = S.mode === 'edit', all = p.doc.blocks, first = all.find(x => x.type === 'signup' && !x.hidden);
+  const body = all.map((b, i) => {
+    const n = BLOCKS[b.type].name;
+    if (!edit) return b.hidden ? '' : `<div class="bk" data-uid="${b.uid}"><div class="pg">${drawBlock(b, b === first ? S.run : null)}</div></div>`;
+    return `<div class="bk ${S.sel === b.uid ? 'sel' : ''}" id="bk-${b.uid}" data-uid="${b.uid}" data-act="sel" data-arg="${b.uid}" role="group" tabindex="0" aria-label="${n}, block ${i + 1} of ${all.length}${b.hidden ? ', hidden' : ''}${S.sel === b.uid ? ', selected' : ''}">
+<div class="tool"><button class="ic grab" data-grab="${b.uid}" tabindex="-1" aria-hidden="true" title="Drag to move">${ico('grab')}</button>${icon('up', 'up', 'Move ' + n + ' up', b.uid, dis(i))}${icon('down', 'down', 'Move ' + n + ' down', b.uid, dis(i < all.length - 1))}${icon('remove', 'bin', 'Remove ' + n, b.uid)}</div>
+${b.hidden ? `<span class="off">${n} is hidden and left out of the exported page</span>` : `<div class="pg" inert>${drawBlock(b)}</div>`}</div>`;
+  }).join('') || '<div class="blank"><b>This page is empty</b>Drag a block here from the row above, or click one to add it.</div>';
+  return `<div class="stage" id="stage" data-scroll="stage" style="padding:${box.top}px ${box.right}px 90px ${box.left}px"><div class="sheet ${S.width} ${edit ? 'edit' : ''}" id="sheet" style="width:${box.base}px;zoom:${box.zoom.toFixed(3)};--iz:${(1 / box.zoom).toFixed(3)}">${body}</div></div>`;
+}
+const viewbarHTML = () => { const z = Math.round(canvasBox().zoom * 100), m = (v, i, t) => `<button class="m" data-act="mode" data-arg="${v}" aria-pressed="${S.mode === v}" aria-label="${t}">${ico(i)}<span>${t}</span></button>`, page = S.mode !== 'code';
+  return `${icon('zoom', 'minus', 'Zoom out', '-', dis(page && z > 25))}<span class="z" style="display:grid;place-items:center">${z}%</span>${icon('zoom', 'plus', 'Zoom in', '+', dis(page && z < 200))}${icon('zoom', 'fit', 'Fit to space', 'fit', dis(page) + ` aria-pressed="${S.zoom === 'fit'}"`)}<hr>${icon('width', 'desktop', 'Desktop width', 'desktop', dis(page) + ` aria-pressed="${S.width === 'desktop'}"`)}${icon('width', 'phone', 'Phone width', 'phone', dis(page) + ` aria-pressed="${S.width === 'phone'}"`)}<hr>${m('edit', 'edit', 'Edit')}${m('preview', 'eye', 'Preview')}${m('code', 'code', 'Code')}`; };
+function browserHTML() {
+  const p = project();
+  return `<p class="root">${esc(p.name)}</p><ul class="br">${p.doc.blocks.map(b => { const n = BLOCKS[b.type].name; return `<li class="${S.sel === b.uid ? 'on' : ''} ${b.hidden ? 'hid' : ''}">${icon('eye', b.hidden ? 'eyeoff' : 'eye', (b.hidden ? 'Show ' : 'Hide ') + n, b.uid)}<button class="nm" data-act="sel" data-arg="${b.uid}">${n}</button><button class="ic grab" data-grab="${b.uid}" data-act="sel" data-arg="${b.uid}" tabindex="-1" aria-hidden="true" title="Drag onto the page to move">${ico('grab')}</button></li>`; }).join('') || '<li class="small soft" style="padding:8px">No blocks yet</li>'}</ul>`;
+}
+const commentsHTML = () => `<ul>${project().comments.map(c => `<li>${esc(c.text)}<br><span class="soft">${fmtDate(c.at)}</span></li>`).join('') || '<li class="soft">No comments yet</li>'}</ul><form id="talkForm"><input id="talk-text" type="text" maxlength="300" aria-label="New comment" placeholder="Write a comment" autocomplete="off"><button class="btn">Add comment</button></form>`;
+const secretWarning = (b, k) => {
+  const v = b.cfg[k];
+  if (typeof v !== 'string' || cleanCfg(b.type, b.cfg)[k] === v) return '';
+  return `<div class="warn"><b>This looks like a key.</b> It stays in this field only. The page, code and Drive files use <code>${envName(b.type, k)}</code> instead.${k === 'mailKey' ? '' : ' Text on a page is public, so put a key in your host\'s settings.'}</div>`;
+};
+function fieldHTML(b, f) {
+  const id = `cfg-${b.uid}-${f.k}`, v = b.cfg[f.k], at = `id="${id}" data-cfg="${f.k}" ${dis(!project().locked)}`;
+  if (f.type === 'check') return `<label class="chk"><input type="checkbox" ${at} ${v ? 'checked' : ''}>${f.label}</label>`;
+  const input = f.type === 'area' ? `<textarea ${at}>${esc(v)}</textarea>`
+    : f.type === 'select' ? `<select ${at}>${f.options.map(([o, t]) => `<option value="${o}" ${o === v ? 'selected' : ''}>${t}</option>`).join('')}</select>`
+    : f.type === 'range' ? `<input type="range" ${at} min="${f.min}" max="${f.max}" value="${v}">`
+    : `<input type="${f.type}" ${at} value="${esc(v)}" autocomplete="off">`;
+  return `<div class="fld"><label for="${id}">${f.label}${f.type === 'range' ? ` <output id="${id}-n">${v}</output>` : ''}</label>${input}
+${f.k === 'mailKey' ? '<small class="soft" style="font-weight:400">Write env:NAME to point at a setting on your host.</small>' : ''}<div id="${id}-w">${secretWarning(b, f.k)}</div>${f.k === 'mailKey' ? btn('sampleKey', 'Try a made-up key', b.uid, '', dis(!project().locked)) : ''}</div>`;
+}
+function contractHTML(b) {
+  const c = cleanCfg(b.type, b.cfg);
+  return `<h3>What happens on the server</h3><dl class="dl"><dt>Inputs</dt><dd>name, email${c.consent ? ', consent' : ''}</dd><dt>Validation</dt><dd>Name filled in, email well formed and not already saved${c.consent ? ', consent ticked' : ''}</dd>
+<dt>Data access</dt><dd>Finds and inserts in <code>${esc(c.table)}</code></dd><dt>Outputs</dt><dd><code>{ id }</code> or <code>{ errors }</code></dd><dt>Event</dt><dd><code>${esc(c.event)}</code></dd></dl>`;
+}
+/* Details panel: returns [title, body] */
+function sideHTML() {
+  if (S.view === 'library') return itemHTML();
+  if (S.view === 'drive') return driveSideHTML();
+  const p = project(), b = blockOf(S.sel);
+  if (S.mode === 'code') {
+    const files = projectFiles(), f = openFile(files), chk = secretCheck(files, p.doc), stored = S.files.find(x => x.path === `Projects/${p.name}/${f.path}`);
+    return [esc(nameOf('/' + f.path)), `<div class="stk">${btn('copyCode', 'Copy this file', '', 'go')}</div><h3>File</h3><dl class="dl"><dt>Path</dt><dd><code>${esc(f.path)}</code></dd><dt>Size</dt><dd>${fmtSize(bytes(f.text))}</dd><dt>Drive file ID</dt><dd>${stored ? `<code>${stored.id}</code>` : 'Given on first export'}</dd></dl>
+<h3>Secret check</h3><p class="${chk.leaks.length ? 'warn' : 'okay'}" id="secretResult">${chk.leaks.length ? 'A key was found in ' + esc(chk.leaks.join(', ')) : `${plural(files.length, 'file')} checked. No keys in the code.${chk.replaced ? ` ${plural(chk.replaced, 'value')} replaced with a variable name.` : ''}`}</p>
+<h3>Target</h3><p class="small">React ${TARGET.react} with TypeScript. The files are plain source you can edit after export.</p>`];
+  }
+  if (S.mode === 'preview') {
+    const s = p.doc.blocks.find(x => x.type === 'signup' && !x.hidden), r = S.run;
+    if (!s) return ['Preview', `<p class="small soft" style="margin-top:8px">Links and buttons work here. Add a signup form to see its server behaviour in this panel.</p><div class="stk">${btn('add', 'Add a signup form', 'signup', 'go')}</div>`];
+    return ['Signup form, live', `<p class="small soft" style="margin-top:8px">Send the form on the page and follow what the server code does.</p>
+<h3>Last run</h3>${r.input ? `<dl class="dl"><dt>Received</dt><dd><code>${esc(JSON.stringify(r.input))}</code></dd><dt>Validation</dt><dd>${r.ok ? 'Passed' : `<span class="bad">${esc(Object.values(r.errors).join(' '))}</span>`}</dd><dt>Saved</dt><dd>${r.ok ? `Row <code>${r.ok.id}</code>` : 'Nothing'}</dd><dt>Event</dt><dd>${r.ok ? `<code>${esc(cleanCfg('signup', s.cfg).event)}</code> sent` : 'Not sent'}</dd></dl>` : '<p class="small soft">Not sent yet.</p>'}
+<p class="small soft" style="margin-top:8px">${plural(S.rows.length, 'row')} in the simulated table</p>${contractHTML(s)}`];
+  }
+  if (b) return [BLOCKS[b.type].name, `<p class="small soft" style="margin-top:6px">Block version ${BLOCKS[b.type].v}</p>${BLOCKS[b.type].fields.map(f => fieldHTML(b, f)).join('')}${b.type === 'signup' ? contractHTML(b) : ''}<div class="stk">${btn('desel', 'Done')}</div>`];
+  const v = versionOf(p, p.base);
+  return ['Page', `<dl class="dl" style="margin-top:10px"><dt>Project</dt><dd>${esc(p.name)}</dd><dt>Version</dt><dd>${v ? `v${v.n}, ${fmtDate(v.at)}` : 'Not exported yet'}</dd>${v ? `<dt>Change</dt><dd>${esc(v.note)}</dd>` : ''}<dt>State</dt><dd>${isDirty(p) ? 'Edited since this version' : 'Matches this version'}</dd><dt>Blocks</dt><dd>${p.doc.blocks.length}</dd><dt>Target</dt><dd>React ${TARGET.react}, TypeScript</dd></dl>
+<h3>Modules and plugins</h3><ul class="hist">${p.doc.addons.map(a => `<li class="a"><button data-act="openItem" data-arg="${esc(a.id)}">${esc(ITEM(a.id)?.name || a.id)} <span class="soft">${esc(a.v)}</span></button>${icon('removeAddon', 'x', 'Remove ' + (ITEM(a.id)?.name || a.id), a.id)}</li>`).join('') || '<li class="soft">None added</li>'}</ul>
+<p class="small soft" style="margin-top:12px">Choose a block to edit its text and colour. With a block in focus, Alt and the arrow keys move it, and Delete removes it.</p>`];
+}
+
+/* Library */
+const items = () => S.catalogue.map(ITEM).filter(Boolean);
+function found() {
+  const l = S.lib, words = l.q.toLowerCase().split(/\s+/).filter(Boolean);
+  return items().filter(i => (l.cat === 'All' || i.cat === l.cat) && (!l.tag || i.tags.includes(l.tag)) && words.every(w => [i.name, i.desc, i.cat, ...i.tags].join(' ').toLowerCase().includes(w)));
+}
+const shots = {}; // previews never change, so each is drawn once
+function shot(i) {
+  if (shots[i.id]) return shots[i.id];
+  const types = BLOCKS[i.id] ? [i.id] : i.blocks?.slice(0, 3);
+  if (types) return shots[i.id] = `<span class="shot" inert aria-hidden="true"><span class="zoom"><span class="pg" style="display:block">${types.map(t => drawBlock({ type: t, cfg: BLOCKS[t].cfg })).join('').replace(/<(\/?)(?:button|a|form|label)\b/g, '<$1span')}</span></span></span>`;
+  const art = {
+    'email-check': '<path fill="#35897f" d="M0 0h160v100H0z"/><path fill="#fff" d="M38 30h84v46H38z"/><path fill="none" stroke="#142033" stroke-width="4" d="M38 30l42 28 42-28"/><circle cx="122" cy="74" r="14" fill="#142033"/><path d="M115 74l5 6 9-11" fill="none" stroke="#fff" stroke-width="4"/>',
+    'record-store': '<path fill="#142033" d="M0 0h160v100H0z"/><path fill="#7fd0c5" d="M40 24h80v14H40z"/><path fill="#fff" d="M40 42h80v10H40zM40 56h80v10H40z"/><path fill="#35897f" d="M40 70h80v10H40z"/>',
+    'tide-table': '<path fill="#dff0ed" d="M0 0h160v100H0z"/><path fill="#35897f" d="M0 62q20-46 40 0t40 0 40 0 40 0v38H0z"/><path stroke="#142033" stroke-width="2" d="M0 62h160"/><circle cx="20" cy="39" r="5" fill="#142033"/><circle cx="100" cy="39" r="5" fill="#142033"/>',
+    'image-resize': '<path fill="#2a4a6b" d="M0 0h160v100H0z"/><path fill="#5d9ba0" d="M16 18h72v62H16z"/><path fill="#cfe7e8" d="M16 18h72v34H16z"/><path fill="#8fc4c1" d="M96 38h30v42H96z"/><path fill="#fff" d="M132 58h14v22h-14z"/>'
+  }[i.id] || '<path fill="#e9eff0" d="M0 0h160v100H0z"/><path fill="#fff" stroke="#8b9ea3" stroke-width="2" d="M44 12h72v80H44z"/><path fill="#142033" d="M54 24h40v6H54z"/><path fill="#a9b8c0" d="M54 38h52v4H54zM54 48h52v4H54zM54 58h36v4H54z"/><path fill="none" stroke="#27736a" stroke-width="5" stroke-linecap="round" d="M92 78h14M88 72a7 7 0 100 12M110 72a7 7 0 110 12"/>';
+  return shots[i.id] = `<span class="shot" aria-hidden="true"><svg viewBox="0 0 160 100" preserveAspectRatio="xMidYMid slice">${art}</svg></span>`;
+}
+function gridHTML() {
+  const list = found();
+  return `<p class="small soft" role="status" style="margin-top:12px">${plural(list.length, 'item')} of ${items().length}</p><div class="grid">${list.map(i => `<button class="card" data-act="item" data-arg="${esc(i.id)}" aria-pressed="${S.lib.sel === i.id}">${shot(i)}<span class="t"><b>${esc(i.name)}</b><span>${i.cat}, ${esc(chosenVersion(i).v)}</span>${compatible(i) ? '' : '<span class="bad">Needs React 17</span>'}</span></button>`).join('')}</div>${list.length ? '' : `<div class="blk"><p>Nothing matches.</p>${btn('clearSearch', 'Clear search and filters')}</div>`}`;
+}
+const paneStyle = () => { const w = $('#work').clientWidth; return S.details && w >= 760 ? 'style="padding-right:314px"' : ''; };
+function libraryHTML() {
+  const tags = [...new Set(items().flatMap(i => i.tags))].sort();
+  return `<div class="pane" data-scroll="lib" ${paneStyle()}><div class="find">${ico('search')}<input id="lib-q" type="text" value="${esc(S.lib.q)}" placeholder="Search names, tags and descriptions" aria-label="Search the library" autocomplete="off"></div>
+<div class="chips" role="group" aria-label="Category">${['All', ...CATS].map(c => `<button class="tag" data-act="cat" data-arg="${c}" aria-pressed="${S.lib.cat === c}">${c}</button>`).join('')}</div>
+<div class="fld" style="grid-template-columns:auto minmax(0,220px);justify-content:start;align-items:center;gap:10px"><label for="lib-tag">Tag</label><select id="lib-tag"><option value="">Any tag</option>${tags.map(t => `<option ${t === S.lib.tag ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>
+<div id="libGrid">${gridHTML()}</div></div>`;
+}
+function itemHTML() {
+  const i = items().find(x => x.id === S.lib.sel);
+  if (!i) return ['Item details', '<p class="soft small" style="margin-top:8px">Choose an item to see what it needs and how it is used.</p>'];
+  const v = chosenVersion(i), f = S.files.find(x => x.item === i.id), ref = i.cat === 'References', imported = i.id.startsWith('import-'), here = project().doc.addons.some(a => a.id === i.id);
+  const add = ref ? `<p class="small okay">${i.source.url ? 'Saved for inspiration, as a link only.' : 'Kept as reference material.'} It cannot be added to a page.</p>` : imported ? '<p class="small okay">Imported file. Give Claude its description to turn it into a block.</p>' : btn('addItem', { Blocks: 'Add to page', Templates: 'Use this template' }[i.cat] || (here ? 'Already in this project' : 'Add to project'), i.id, 'go', dis(!here));
+  return [esc(i.name), `${shot(i)}<p class="small">${esc(i.desc)}</p><div class="stk">${add}${btn('copyAi', 'Copy for Claude', i.id)}</div>
+${compatible(i) ? '' : `<p class="warn" style="margin-top:12px"><b>Not compatible.</b> Version ${esc(v.v)} needs React ${esc(v.needs)}. This project uses ${TARGET.react}.</p>`}
+<h3>Details</h3><dl class="dl"><dt>Tags</dt><dd>${i.tags.map(esc).join(', ')}</dd><dt>Works with</dt><dd>${v.needs ? `React ${esc(v.needs)}, TypeScript` : 'Any project'}</dd><dt>Needs</dt><dd>${Object.entries(i.deps).map(e => esc(e.join(' '))).join('<br>') || 'Nothing else'}</dd><dt>Inputs</dt><dd>${i.inputs === 'none' ? 'None' : `<code>${esc(i.inputs)}</code>`}</dd><dt>Outputs</dt><dd>${esc(i.outputs === 'none' ? 'None' : i.outputs)}</dd>
+<dt>Source</dt><dd>${i.source.url ? `<a href="${esc(i.source.url)}" target="_blank" rel="noopener">${esc(i.source.label)}</a>` : esc(i.source.label)}</dd><dt>Licence</dt><dd>${esc(i.licence)}</dd><dt>Size</dt><dd>${f ? fmtSize(f.size) : 'Not stored'}</dd><dt>Drive file ID</dt><dd><code>${f?.id || 'None'}</code></dd></dl>
+<h3>Versions</h3>${i.versions.length > 1 ? `<div class="fld" style="margin-top:0"><label for="pickVersion">Version to use</label><select id="pickVersion">${i.versions.map(x => `<option ${x === v ? 'selected' : ''}>${esc(x.v)}</option>`).join('')}</select></div>` : ''}<ul class="hist">${i.versions.map(x => `<li><b>${esc(x.v)}</b> ${esc(x.note)}</li>`).join('')}</ul>`];
+}
+
+/* Drive */
+function measuresHTML() {
+  const lib = folderTotal(S.files, 'Library'), prj = folderTotal(S.files, 'Projects'), all = folderTotal(S.files), k = S.drive.quota, m = S.drive.quotaMode;
+  const quota = m === 'none' ? `<p class="num">Unavailable</p><p class="small">${DRIVE_FACTS.quotaUnavailable}</p>`
+    : `<p class="num">${fmtSize(k.usage)}</p><p class="small">${m === 'nolimit' ? DRIVE_FACTS.quotaNoLimit : `used of ${fmtSize(k.limit)}`}</p>${m === 'ok' ? `<div class="meter" aria-hidden="true"><i style="width:${Math.min(100, k.usage / k.limit * 100)}%"></i></div>` : ''}<p class="small soft">Drive files ${fmtSize(k.drive)}, Drive trash ${fmtSize(k.trash)}</p>`;
+  return `<div class="meas"><section class="mine"><h3>This app's folder</h3><p class="num" id="folderTotal">${fmtSize(all)}</p><p class="small">in ${plural(S.files.length, 'file')} the app manages</p><div class="meter" aria-hidden="true"><i style="width:${lib / all * 100}%"></i><i style="width:${prj / all * 100}%"></i></div><p class="small soft">Library ${fmtSize(lib)}, Projects ${fmtSize(prj)}. ${DRIVE_FACTS.folderSumText}</p></section>
+<section><h3>${DRIVE_FACTS.quotaLabel}</h3>${quota}<div class="row" style="margin-top:auto"><small class="soft" style="margin-right:auto">Last checked ${fmtDate(k.at)}</small>${btn('quotaRefresh', 'Refresh')}</div></section></div>`;
+}
+function treeHTML() {
+  const dirs = allDirs(), d = S.drive, rows = [], label = { synced: 'Synced', syncing: 'Uploading', error: 'Failed' };
+  const walk = (path, name, depth) => {
+    const open = !d.closed[path], inside = path ? S.files.filter(f => f.path.startsWith(path + '/')) : S.files;
+    rows.push(`<button class="tr dir" style="--d:${depth}" data-act="dir" data-arg="${esc(path)}" aria-expanded="${open}"><span class="nm">${ico('car', 'car')}${esc(name)}</span><span class="sz">${fmtSize(inside.reduce((a, f) => a + f.size, 0))}</span><span class="soft">${plural(inside.length, 'file')}</span></button>`);
+    if (!open) return;
+    dirs.filter(x => dirOf('/' + x) === (path ? '/' + path : '')).forEach(x => walk(x, nameOf('/' + x), depth + 1));
+    S.files.filter(f => dirOf(f.path) === path).sort((a, b) => a.path.localeCompare(b.path, 'en', { numeric: true })).forEach(f => rows.push(`<button class="tr" style="--d:${depth + 1}" data-act="driveFile" data-arg="${f.id}" aria-pressed="${d.sel === f.id}"><span class="nm">${ico('file')}<span>${esc(nameOf(f.path))}</span>${S.fresh.includes(f.id) ? '<span class="new">New</span>' : ''}</span><span class="sz">${fmtSize(f.size)}</span><span class="st ${f.state}">${label[f.state]}</span></button>`));
+  };
+  walk('', ROOT, 0);
+  return rows.join('');
+}
+function driveHTML() {
+  const d = S.drive, b = d.boundary, r = d.rebuild, failed = S.files.filter(f => f.state === 'error');
+  const state = d.status === 'expired' ? `<div class="warn" style="margin-top:14px"><b>Drive access ended.</b> ${DRIVE_FACTS.expiredText}<br>${btn('reconnect', 'Reconnect', '', 'go')}</div>`
+    : d.status === 'off' ? `<div class="warn" style="margin-top:14px"><b>Disconnected.</b> This is the last known file list. Nothing can be read or written.<br>${btn('reconnect', 'Connect Google Drive', '', 'go')}</div>` : '';
+  return `<div class="pane" data-scroll="drive" ${paneStyle()}><div class="acct"><div><h2>${ROOT}</h2><p class="small soft">${d.status === 'ok' ? 'Connected as' : 'Last used with'} ${ACCOUNT}<br>Root folder ID <code>${ROOT_ID}</code></p></div>
+<div class="row">${btn('import', 'Import a file', '', 'go')}${d.status === 'off' ? '' : btn('disconnect', 'Disconnect')}</div></div>${state}
+${failed.map(f => `<div class="warn" style="margin-top:14px"><b>${esc(nameOf(f.path))} did not upload.</b> The connection dropped. Drive still holds the previous copy.<br>${btn('retry', 'Try again', f.id, 'go')}</div>`).join('')}
+${measuresHTML()}
+<section class="blk"><div class="row"><h3 style="margin-right:auto">Folder guard</h3>${btn('boundary', b?.busy ? 'Checking' : 'Try a file outside the folder', '', '', 'id="boundary" ' + dis(!b?.busy))}</div><p class="small soft" style="margin-top:6px">${DRIVE_FACTS.guardText}</p>
+${b && !b.busy ? `<div class="res" role="status"><div class="okay"><b>${esc(b.inside.name)}</b><br>${esc(b.inside.message)}<br><code>${esc(b.inside.trail)}</code></div><div class="warn" id="refused"><b>${esc(b.outside.name)}</b><br>${esc(b.outside.message)}<br><code>${esc(b.outside.trail)}</code></div></div>` : ''}</section>
+<section class="blk"><h3>Files</h3><div id="tree">${treeHTML()}</div></section>
+<section class="blk"><div class="row"><h3 style="margin-right:auto">Catalogue</h3>${btn('rebuild', 'Rebuild from manifests', '', '', dis(!r?.busy))}</div><p class="small soft" style="margin-top:6px">${DRIVE_FACTS.rebuildText}</p>
+${r ? `<div class="meter" style="margin-top:10px"><i style="width:${r.done / r.total * 100}%"></i></div><p class="small" role="status" style="margin-top:6px">${r.busy ? `Reading ${r.done} of ${r.total}` : `${plural(r.done, 'library item')} and ${plural(r.manifests, 'project')} restored to the catalogue`}</p>` : ''}</section>
+<section class="blk"><h3>Try a problem</h3><p class="small soft" style="margin:4px 0 10px">These buttons cause a simulated fault so you can see how the app recovers.</p><div class="row">${btn('expire', 'Expire access', '', '', dis(d.status === 'ok'))}${btn('fail', 'Fail an upload', '', '', dis(!failed.length))}${btn('large', 'Upload a large file')}</div>
+<div class="fld" style="max-width:360px"><label for="quotaMode">Storage figure from Google</label><select id="quotaMode">${[['ok', 'Usage and limit returned'], ['nolimit', 'Usage only, no limit'], ['none', 'Nothing returned']].map(([v, t]) => `<option value="${v}" ${v === d.quotaMode ? 'selected' : ''}>${t}</option>`).join('')}</select></div></section></div>`;
+}
+function driveSideHTML() {
+  const f = S.files.find(x => x.id === S.drive.sel);
+  const log = `<h3>Activity</h3><ul class="hist">${S.log.map(l => `<li>${esc(l.text)}<br><span class="soft">${fmtDate(l.at)}</span></li>`).join('')}</ul>`;
+  if (f) return [esc(nameOf(f.path)), `<dl class="dl" style="margin-top:12px"><dt>Folder</dt><dd>${esc(dirOf(f.path))}</dd><dt>Size</dt><dd>${fmtSize(f.size)}</dd><dt>State</dt><dd>${{ synced: 'Synced', syncing: 'Uploading', error: '<span class="bad">Upload failed</span>' }[f.state]}</dd><dt>Changed</dt><dd>${fmtDate(f.at)}</dd><dt>Drive file ID</dt><dd><code>${f.id}</code></dd></dl>
+<div class="stk">${btn('copyId', 'Copy file ID', f.id)}${f.item && S.catalogue.includes(f.item) ? btn('openItem', 'Open in library', f.item) : ''}</div>${log}`];
+  return ['Drive access', `<p class="small" style="margin-top:8px">${DRIVE_FACTS.scopeText}</p><p class="small" style="margin-top:8px">${DRIVE_FACTS.notSharedText}</p><p class="small" style="margin-top:8px">${DRIVE_FACTS.snapshotText}</p>${log}`];
+}
+
+/* Timeline and demo strip */
+function footHTML() {
+  const p = project(), n = p.hist.length - 1, on = D.status;
+  const text = { idle: 'Watch the demo, under a minute', running: STEPS[D.i]?.[0], paused: 'Demo paused. You have control.', done: 'Demo finished. Carry on from here.' }[on];
+  const b = (act, label, cls = '') => `<button class="btn ${cls}" data-act="${act}">${label}</button>`;
+  return `<div class="ctl" role="group" aria-label="Edit history">${icon('scrub', 'first', 'First change', 0, dis(p.pos))}${icon('undo', 'back', 'Back one change', 'tl', dis(p.pos), 'tl')}${icon('replay', S.replay ? 'pause' : 'play', S.replay ? 'Stop replay' : 'Replay the changes', '', dis(n))}${icon('redo', 'next', 'Forward one change', 'tl', dis(p.pos < n), 'tl')}${icon('scrub', 'last', 'Last change', n, dis(p.pos < n))}</div>
+<div class="marks" data-scroll="marks" role="group" aria-label="Changes, oldest first">${p.hist.map((h, i) => `<button class="mk ${i === p.pos ? 'now' : i > p.pos ? 'later' : ''}" data-act="scrub" data-arg="${i}" data-mark aria-label="${esc(h.label)}" title="${esc(h.label)}" ${i === p.pos ? 'aria-current="step"' : ''}>${G[h.type] ? glyph(h.type) : ico(h.type === 'open' ? 'file' : 'plus')}</button>`).join('')}</div>
+<div class="demo" id="demobar" role="region" aria-label="Demo controls"><div class="cap"><b aria-live="polite">${text}</b><small>Google Drive is simulated here. Nothing leaves this page.</small></div><div class="row">${on === 'running' ? b('demoPause', 'Pause demo') + b('demoRestart', 'Restart') + b('demoSkip', 'Skip') : on === 'paused' ? b('demoResume', 'Resume demo', 'go') + b('demoRestart', 'Restart') + b('demoSkip', 'Skip') : b('demoRun', on === 'done' ? 'Play demo again' : 'Run demo', 'go')}${D.mine && on !== 'running' ? b('demoMine', 'My work') : ''}</div></div>
+<div class="prog" style="width:${on === 'idle' ? 0 : on === 'done' ? 100 : (D.i + 1) / STEPS.length * 100}%"></div>`;
+}
+
+/* Dialogs */
+const LARGE = { name: 'launch-day.mp4', size: 48.2 * MB };
+const nameDialog = (d, title, label, act, hint) => [title, `<form id="nameForm" data-go="${act}"><div class="fld"><label for="newName">${label}</label><input id="newName" type="text" maxlength="40" autocomplete="off" value="${esc(d.name)}"></div>${d.err ? `<p class="warn" role="alert" style="margin-top:8px">${esc(d.err)}</p>` : ''}</form><p class="small soft">${hint}</p>`, btn(act, 'Create', '', 'go')];
+const notImported = () => OUTSIDE.filter(f => !S.files.some(x => x.from === f.id));
+const DIALOGS = {
+  newProject: d => nameDialog(d, 'New project', 'Project name', 'createProject', `A folder with source, assets, exports and versions is used in ${ROOT}.`),
+  newFolder: d => nameDialog(d, 'New folder', 'Folder name', 'createFolder', 'Folders here group projects in the catalogue. The layout in Drive stays flat, so files keep their place.'),
+  incompatible: d => { const i = ITEM(d.id), v = chosenVersion(i), alt = i.versions.find(x => satisfies(TARGET.react, x.needs)); return [`${esc(i.name)} does not fit this project`, `<p>Version ${esc(v.v)} needs React ${esc(v.needs)}. This project uses React ${TARGET.react}. Two copies of React on one page would break it, so nothing was added.</p>${alt ? `<p class="okay">Version ${esc(alt.v)} accepts React ${esc(alt.needs)}. ${esc(alt.note)}</p>` : ''}`, alt ? btn('useVersion', `Use ${esc(alt.v)}`, i.id + '|' + alt.v, 'go') : '']; },
+  picker: () => { const l = notImported(); return ['Choose one file to import', `<p class="small">Simulated Google picker. ${DRIVE_FACTS.pickerText} ${DRIVE_FACTS.importText}</p><div class="pick" role="radiogroup" aria-label="Files in your Drive">${l.map((f, n) => `<label><input type="radio" name="pick" value="${f.id}" ${n ? '' : 'checked'}><span>${esc(f.name)}</span><small class="soft">${fmtSize(f.size)}</small></label>`).join('') || '<p>Every sample file has been imported.</p>'}</div><div class="fld"><label for="pickCat">Put it in</label><select id="pickCat">${[...CATS].reverse().map(c => `<option>${c}</option>`).join('')}</select></div>`, l.length ? btn('doImport', 'Import this file', '', 'go') : '']; },
+  reconnect: () => ['Connect Google Drive', `<p>Account: ${ACCOUNT}<br>Folder: ${ROOT}</p><p class="small">${DRIVE_FACTS.scopeText}</p>`, btn('doReconnect', 'Connect', '', 'go')],
+  disconnect: () => ['Disconnect Google Drive?', `<p>${DRIVE_FACTS.disconnectText}</p><p class="small soft">${ROOT} currently holds ${plural(S.files.length, 'file')}, ${fmtSize(folderTotal(S.files))}.</p>`, btn('doDisconnect', 'Disconnect', '', 'go')],
+  large: () => { const k = S.drive.quota; return ['Upload a large file?', `<p><b>${LARGE.name}</b> is ${fmtSize(LARGE.size)}. The whole folder is ${fmtSize(folderTotal(S.files))} now.</p><p class="small">${DRIVE_FACTS.resumableText}</p><p class="small">${S.drive.quotaMode === 'ok' ? `At the last check, ${fmtSize(k.limit - k.usage)} was free in the Google account.` : 'The space left in the Google account is not known.'} ${DRIVE_FACTS.quotaExceededText}</p>`, btn('doLarge', 'Upload', '', 'go')]; },
+  account: () => ['Account', `<p>${ACCOUNT}</p><p>${{ ok: 'Drive is connected.', expired: 'Drive access has ended.', off: 'Drive is disconnected.' }[S.drive.status]}</p><p class="small">${DRIVE_FACTS.scopeText}</p>`, S.drive.status === 'ok' ? btn('disconnect', 'Disconnect') : btn('reconnect', 'Connect', '', 'go')],
+  help: () => ['How this works', '<ul class="hist"><li><b>Add a block.</b> Drag it from the row at the top onto the page, or click it.</li><li><b>Move a block.</b> Drag it, use the arrows on it, or press Alt with an arrow key.</li><li><b>Undo.</b> Ctrl or Cmd with Z, or click any earlier marker on the timeline.</li><li><b>Save.</b> The disk icon writes a numbered version to the Drive folder. Pick an older version in the file panel to bring it back.</li><li><b>Read the code.</b> Choose Code under the page.</li></ul>', ''],
+  copy: d => ['Copy this text', `<p class="small">The browser did not allow copying. Select the text and copy it yourself.</p><div class="fld"><label for="copyText">${esc(d.label)}</label><textarea id="copyText" readonly style="min-height:200px">${esc(d.text)}</textarea></div>`, '']
+};
+let returnFocus = '';
+function renderDialog() {
+  const box = $('#dialog'), d = S.dialog;
+  if (!d) { if (box.open) box.close(); drawn.dialog = null; return; }
+  const [title, body, action] = DIALOGS[d.type](d);
+  if (!box.open) returnFocus = focusKey(document.activeElement);
+  setHTML('dialog', `<div class="dlg"><h2 id="dlgTitle">${title}</h2>${body}<div class="row">${btn('close', action ? 'Cancel' : 'Close')}${action}</div></div>`);
+  if (!box.open) { box.showModal(); if (d.type === 'copy') $('#copyText').select(); else $('#newName')?.focus(); }
+}
+
+/* 13. Actions. Clicks, keys and the demo all come through here. */
+async function copyText(text, label) {
+  try { await navigator.clipboard.writeText(text); toast(label + ' copied'); }
+  catch { S.dialog = { type: 'copy', text, label }; }
+  render();
+}
+function openBuilder(mode = 'edit') { S.view = 'builder'; S.mode = mode; if (mode !== 'edit') S.sel = null; if (narrow()) S.data = S.details = false; }
+function addItem(id) {
+  const i = ITEM(id);
+  if (!compatible(i)) { S.dialog = { type: 'incompatible', id }; return; }
+  if (BLOCKS[id]) { S.sel = null; if (addBlock(id)) { openBuilder(); toast(i.name + ' added to ' + project().name); } }
+  else if (i.blocks) { if (commit('Used template ' + i.name, 'hero', d => { d.blocks = i.blocks.map(t => newBlock(t)); })) { openBuilder(); S.sel = null; toast('Template placed. Undo brings the old page back.'); } }
+  else if (commit('Added ' + i.name, 'addon', d => { d.addons = [...d.addons.filter(a => a.id !== id), { id, v: chosenVersion(i).v }]; })) toast(`${i.name} added. It is listed in package.json.`);
+}
+const showBlock = uid => { const el = $(`.bk[data-uid="${uid}"]`); if (el) reveal(el); };
+function openProject(id) {
+  if (!S.tabs.includes(id)) S.tabs.push(id);
+  if (S.project !== id) { S.project = id; S.sel = null; S.run = blankRun(); S.replay = false; lastEdit = ''; }
+}
+function focusField(k) {
+  openBuilder(); S.details = true; render();
+  const el = $(`#cfg-${S.sel}-${k}`); if (el) { reveal(el, true); el.focus({ preventScroll: true }); }
+}
+function needSignup() {
+  const b = project().doc.blocks.find(x => x.type === 'signup');
+  if (b) { S.sel = b.uid; return b; }
+  toast('Add a signup form first'); return null;
+}
+function checkedName(taken, type) {
+  const name = $('#newName').value.trim().replace(/[\\/]/g, '-');
+  if (name && !looksLikeSecret(name) && !taken.some(n => n.toLowerCase() === name.toLowerCase())) return name;
+  S.dialog = { type, name, err: name ? 'Choose a name that is not already used.' : 'Enter a name.' };
+  return '';
+}
+const ACT = {
+  view: a => { S.view = a; if (narrow()) S.data = S.details = false; else if (a !== 'builder') S.details = true; },
+  menu: (a, el) => { const r = el.getBoundingClientRect(); S.menu = S.menu?.type === a ? null : { type: a, x: r.left, y: r.bottom + 4 }; if (S.menu) { render(); $('#menu button').focus({ preventScroll: true }); } },
+  data: () => { S.data = !S.data; }, dataTab: a => { S.dataTab = a; }, finder: () => { S.find = S.find == null ? '' : null; render(); $('#find')?.focus(); }, folder: a => { S.folder = a || null; S.dataTab = 'projects'; S.find = null; },
+  browser: () => { S.browser = !S.browser; }, details: () => { S.details = !S.details; }, talk: () => { S.talk = !S.talk; }, ribbon: a => { S.ribbon = a; }, rescan: () => { rescan(); },
+  width: a => { S.width = a; S.zoom = 'fit'; }, mode: a => { openBuilder(a); },
+  zoom: a => { S.zoom = a === 'fit' ? 'fit' : Math.max(.25, Math.min(2, Math.round((canvasBox().zoom + (a === '+' ? .1 : -.1)) * 20) / 20)); },
+  codeFile: a => { S.codeFile = a; if ($('.code')) { $('.code').scrollTop = 0; $('.code').scrollLeft = 0; } },
+  project: a => { openProject(a); openBuilder(); }, closeTab: a => { const i = S.tabs.indexOf(a); S.tabs = S.tabs.filter(t => t !== a); if (S.project === a) openProject(S.tabs[Math.max(0, i - 1)]); },
+  newProject: () => { S.dialog = { type: 'newProject', name: '' }; }, newFolder: () => { S.dialog = { type: 'newFolder', name: '' }; },
+  createProject: () => { const name = checkedName(S.projects.map(p => p.name), 'newProject'); if (!name) return; if (!S.folder) S.folder = S.folders[0].id; const p = makeProject(name, S.folder); S.dialog = null; openProject(p.id); openBuilder(); },
+  createFolder: () => { const name = checkedName(S.folders.map(f => f.name), 'newFolder'); if (!name) return; const f = { id: 'f' + (S.folders.length + 1), name }; S.folders.push(f); S.folder = f.id; S.dataTab = 'projects'; S.dialog = null; toast(name + ' created. New projects go here while it is open.'); },
+  add: a => { const b = addBlock(a); if (!b) return; const id = b.uid; openBuilder(); S.sel = id; render(); showBlock(id); },
+  sel: a => { S.sel = a; render(); showBlock(a); }, desel: () => { S.sel = null; if (narrow()) S.details = false; },
+  up: a => { nudge(a, -1); render(); showBlock(a); }, down: a => { nudge(a, 1); render(); showBlock(a); }, remove: a => removeBlock(a),
+  dup: a => { const b = { ...copyOf(blockOf(a)), uid: 'b' + (++uidCount) }; if (commit('Duplicated ' + nameFor(a), b.type, d => { d.blocks.splice(d.blocks.findIndex(x => x.uid === a) + 1, 0, b); })) { S.sel = b.uid; render(); showBlock(b.uid); } },
+  eye: a => { const b = blockOf(a); commit((b.hidden ? 'Showed ' : 'Hid ') + nameFor(a), b.type, d => { const x = d.blocks.find(y => y.uid === a); if (x.hidden) delete x.hidden; else x.hidden = true; }); },
+  configure: k => { const uid = S.sel; openBuilder(); S.sel = uid; if (k) focusField(k); else { S.details = true; render(); $('#side .b input, #side .b textarea')?.focus(); } },
+  logic: k => { if (needSignup()) focusField(k); },
+  testForm: () => { if (!needSignup()) return; openBuilder('preview'); if (!narrow()) S.details = true; render(); ACT.pageLink('join'); $('#f-name')?.focus({ preventScroll: true }); },
+  server: () => { if (needSignup()) { S.codeFile = 'source/server/signup.ts'; openBuilder('code'); } },
+  deps: () => { S.codeFile = 'source/package.json'; openBuilder('code'); },
+  check: () => { const c = secretCheck(projectFiles(), project().doc); toast(c.leaks.length ? 'A key was found in ' + c.leaks.join(', ') : `${plural(c.scanned, 'file')} checked. No keys in the code.${c.replaced ? ' ' + plural(c.replaced, 'value') + ' replaced with a variable name.' : ''}`); },
+  browse: a => { S.view = 'library'; S.lib.cat = a; S.lib.q = S.lib.tag = ''; if (narrow()) S.details = false; },
+  clearPage: () => { if (commit('Cleared the page', 'footer', d => { d.blocks = []; })) { S.sel = null; openBuilder(); toast('Page cleared. Undo brings it back.'); } },
+  dropAddons: () => { commit('Removed modules and plugins', 'addon', d => { d.addons = []; }) && toast('Modules and plugins removed from this project'); },
+  removeAddon: a => { commit('Removed ' + ITEM(a)?.name, 'addon', d => { d.addons = d.addons.filter(x => x.id !== a); }); },
+  undo: () => { S.replay = false; scrub(project().pos - 1); }, redo: () => { S.replay = false; scrub(project().pos + 1); }, scrub: a => { S.replay = false; scrub(+a); if (S.view !== 'builder' || S.mode === 'code') openBuilder(); }, replay: () => { if (S.view !== 'builder') openBuilder(); replay(); },
+  export: () => { exportProject(); }, exportClose: () => { S.exp = null; },
+  copyCode: () => { const f = openFile(projectFiles()); copyText(f.text, nameOf('/' + f.path)); },
+  copyAll: () => { copyText(projectFiles().map(f => `// ===== ${f.path} =====\n${f.text}`).join('\n'), 'All source files'); },
+  copyManifest: () => { copyText(projectFiles().at(-1).text, 'Manifest'); },
+  copyAi: a => { copyText(aiDescription(ITEM(a)), 'Description'); }, copyId: a => { copyText(a, 'File ID'); },
+  sampleKey: a => { if (setCfg(a, 'mailKey', ['sk', 'made', 'up', '7Qv2Lx9RtB4nWz81KcY6'].join('_'))) toast('The key stays in the field. Look at the code: only its name is there.'); },
+  pageLink: a => {
+    const w = a.toLowerCase(), want = /boat|picture|photo/.test(w) ? 'gallery' : /lesson|bring|include/.test(w) ? 'features' : /price/.test(w) ? 'pricing' : /join|list|ask|remind|book|sign/.test(w) ? 'signup' : '';
+    const b = project().doc.blocks.find(x => x.type === want && !x.hidden), el = b && $(`.bk[data-uid="${b.uid}"]`), st = $('#stage');
+    if (el) st.scrollTop += el.getBoundingClientRect().top - st.getBoundingClientRect().top;
+    else toast(`"${a}" has no matching section on this page yet`);
+  },
+  item: a => { S.lib.sel = a; if (!narrow() || D.status !== 'running') S.details = true; },
+  openItem: a => { S.view = 'library'; S.lib.sel = a; S.details = true; if (narrow()) S.data = false; },
+  cat: a => { S.lib.cat = a; }, clearSearch: () => { Object.assign(S.lib, { q: '', cat: 'All', tag: '' }); },
+  addItem, useVersion: a => { const [id, v] = a.split('|'); S.lib.pick[id] = v; S.dialog = null; addItem(id); },
+  dir: a => { if (S.drive.closed[a]) delete S.drive.closed[a]; else S.drive.closed[a] = 1; },
+  driveFile: a => { S.drive.sel = S.drive.sel === a ? null : a; S.details = narrow() ? !!S.drive.sel : true; },
+  quotaRefresh: () => { if (driveReady()) { S.drive.quota = readQuota(Date.now()); note('Checked Google account storage'); toast('Storage figure checked'); } },
+  boundary: () => { checkBoundary(); }, rebuild: () => { rebuildCatalogue(); },
+  import: () => { if (driveReady()) S.dialog = { type: 'picker' }; },
+  doImport: () => {
+    const o = OUTSIDE.find(f => f.id === $('input[name=pick]:checked')?.value), cat = $('#pickCat').value;
+    if (!o) return;
+    const id = 'import-' + slug(o.name), meta = { id, cat, name: o.name, desc: 'Imported from Drive by you. Add tags and a licence note before reusing it.', tags: ['imported'], deps: {}, inputs: 'none', outputs: 'none', versions: [ver('1.0.0', 'Imported copy', '')], source: { label: 'Copied from ' + o.dir + ' in Drive', url: '' }, licence: 'Not checked yet.' };
+    S.dialog = null; delete S.drive.closed['Library/' + cat]; S.catalogue.push(id); S.lib.sel = id; S.dataTab = 'library';
+    upload(`Library/${cat}/${o.name}`, o.size, { item: id, meta, from: o.id }); toast(o.name + ' is in the library. No other file was opened.');
+  },
+  expire: () => { S.drive.status = 'expired'; note('Access expired'); render(); $('[data-scroll=drive]').scrollTop = 0; },
+  reconnect: () => { S.dialog = { type: 'reconnect' }; }, doReconnect: () => { S.drive.status = 'ok'; S.dialog = null; note('Reconnected'); toast('Drive connected'); },
+  disconnect: () => { S.dialog = { type: 'disconnect' }; }, doDisconnect: () => { S.drive.status = 'off'; S.dialog = null; note('Disconnected. No files deleted.'); },
+  fail: () => { if (!driveReady()) return; const f = S.files.find(x => x.path.startsWith(`Projects/${project().name}/`)) || S.files[0]; f.state = 'error'; note(nameOf(f.path) + ' did not upload'); render(); $('[data-scroll=drive]').scrollTop = 0; },
+  retry: a => { if (!driveReady()) return; const f = S.files.find(x => x.id === a); upload(f.path, f.size); },
+  large: () => { if (driveReady()) S.dialog = { type: 'large' }; }, doLarge: () => { S.dialog = null; upload(`Projects/${project().name}/assets/${LARGE.name}`, LARGE.size); toast('Uploading ' + LARGE.name); },
+  help: () => { S.dialog = { type: 'help' }; }, account: () => { S.dialog = { type: 'account' }; }, close: () => { S.dialog = null; },
+  demoRun: () => startDemo(), demoRestart: () => startDemo(), demoPause: () => pauseDemo(), demoResume: () => resumeDemo(), demoSkip: () => skipDemo(), demoMine: () => backToMine()
+};
+function dispatch(act, arg, el) { if (act !== 'menu') S.menu = null; ACT[act]?.(arg, el); render(); }
+/* Scrolls only the panel around an element, never the page. */
+function reveal(el, middle) {
+  const box = el.closest('[data-scroll]');
+  if (!box || box === el) return;
+  const a = el.getBoundingClientRect(), b = box.getBoundingClientRect();
+  if (middle || a.top < b.top || a.bottom > b.bottom) box.scrollTop += a.top - b.top - (a.height < b.height ? (b.height - a.height) / 2 : 12);
+  if (a.left < b.left || a.right > b.right) box.scrollLeft += a.left - b.left - (b.width - a.width) / 2;
+}
+
+/* 14. Dragging, by mouse, touch or the demo cursor */
+let drag = null, armed = null, blockClick = false, scrubbing = false;
+function startDrag(spec, x, y) {
+  drag = { ...spec, index: null };
+  const g = document.createElement('div');
+  g.className = 'ghost'; g.id = 'ghost'; g.innerHTML = glyph(spec.type) + BLOCKS[spec.type].name;
+  document.body.append(g);
+  if (spec.uid) $(`.bk[data-uid="${spec.uid}"]`)?.classList.add('lift');
+  if (S.view !== 'builder' || S.mode !== 'edit') { openBuilder(); render(); }
+  moveDrag(x, y);
+}
+function moveDrag(x, y) {
+  drag.x = x; drag.y = y;
+  $('#ghost').style.transform = `translate(${Math.min(x + 14, innerWidth - 170)}px,${y + 14}px)`;
+  $('.dropline')?.remove(); drag.index = null;
+  const stage = $('#stage'); if (!stage) return;
+  const s = stage.getBoundingClientRect(), sheet = $('#sheet').getBoundingClientRect();
+  if (x < s.left || x > s.right || y < s.top || y > s.bottom) return;
+  const rects = $$('#sheet .bk').map(b => b.getBoundingClientRect());
+  let i = rects.findIndex(r => y < r.top + r.height / 2);
+  if (i < 0) i = rects.length;
+  drag.index = i;
+  const l = document.createElement('div'), top = rects.length ? (i < rects.length ? rects[i].top : rects.at(-1).bottom) : sheet.top + 12;
+  l.className = 'dropline'; l.style.cssText = `top:${Math.max(s.top + 3, Math.min(s.bottom - 3, top))}px;left:${sheet.left - 6}px;width:${sheet.width + 12}px`;
+  document.body.append(l);
+}
+function endDrag(drop) {
+  const d = drag; drag = null;
+  $('#ghost')?.remove(); $('.dropline')?.remove(); $$('.lift').forEach(e => e.classList.remove('lift'));
+  if (!d || !drop || d.index == null) return;
+  const uid = d.uid ? (moveBlock(d.uid, d.index), d.uid) : addBlock(d.type, d.index)?.uid;
+  render(); if (uid) showBlock(uid);
+}
+setInterval(() => {
+  if (!drag || D.status === 'running' || !$('#stage')) return;
+  const s = $('#stage'), r = s.getBoundingClientRect(), v = drag.y < r.top + 50 && drag.y > r.top ? -14 : drag.y > r.bottom - 50 && drag.y < r.bottom ? 14 : 0;
+  if (v) { s.scrollTop += v; moveDrag(drag.x, drag.y); }
+}, 30);
+
+/* 15. The running demo. It clicks, types and drags through the same functions as a person. */
+const D = { status: 'idle', i: 0, fast: false, run: null, mine: null };
+const STOP = Symbol('stop');
+const HEADLINE = 'Paddle the harbour before breakfast';
+let cx = innerWidth / 2, cy = innerHeight / 2;
+const calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+function cursorTo(x, y) { cx = x; cy = y; $('#cursor').style.transform = `translate(${x - 4}px,${y - 4}px)`; }
+function demoTools(run) {
+  const wait = async ms => { await new Promise(r => setTimeout(r, D.fast ? 0 : ms)); if (run.dead) throw STOP; };
+  const glide = async (x, y, onMove, ms = 650) => {
+    if (D.fast || calm()) { cursorTo(x, y); onMove?.(x, y); return wait(250); }
+    const x0 = cx, y0 = cy, t0 = performance.now();
+    for (let t = 0; t < 1;) { await wait(16); t = Math.min(1, (performance.now() - t0) / ms); const k = t < .5 ? 2 * t * t : 1 - ((2 - 2 * t) ** 2) / 2; cursorTo(x0 + (x - x0) * k, y0 + (y - y0) * k); onMove?.(cx, cy); }
+  };
+  const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const point = async sel => { const el = $(sel); if (!el) return null; reveal(el); await glide(...centre(el)); return $(sel); };
+  const tap = async sel => { const el = await point(sel); if (!el) return; $('#cursor').classList.add('dn'); await wait(140); $('#cursor').classList.remove('dn'); $(sel)?.click(); await wait(300); };
+  const show = async (view, mode) => {
+    if (S.dialog || S.menu) { S.dialog = S.menu = null; render(); }
+    if (narrow() && (S.data || S.details)) { S.data = S.details = false; render(); }
+    if (S.view !== view) { await tap('#ws'); await tap(`#menu [data-arg=${view}]`); if (S.view !== view) { dispatch('view', view); } }
+    if (mode && S.mode !== mode) await tap(`#viewbar [data-arg=${mode}]`);
+  };
+  const block = type => project().doc.blocks.find(b => b.type === type);
+  const dropAt = async (spec, from, index) => {
+    const src = $(from); if (!src) return;
+    reveal(src); await glide(...centre(src)); $('#cursor').classList.add('dn'); await wait(160);
+    startDrag(spec, cx, cy);
+    const kids = $$('#sheet .bk'), box = $('#stage').getBoundingClientRect(), last = index >= kids.length, el = kids[Math.min(index, kids.length - 1)], sheet = $('#sheet').getBoundingClientRect();
+    if (el) $('#stage').scrollTop += (last ? el.getBoundingClientRect().bottom : el.getBoundingClientRect().top) - box.top - box.height * .5;
+    const r = el?.getBoundingClientRect(), y = r ? (last ? r.bottom - 4 : r.top + 4) : box.top + box.height / 2;
+    await glide(sheet.left + sheet.width / 2, Math.max(box.top + 4, Math.min(box.bottom - 4, y)), moveDrag, 1000);
+    await wait(260); $('#cursor').classList.remove('dn'); endDrag(true); await wait(700);
+  };
+  const add = async (type, index) => { await show('builder', 'edit'); if (block(type)) return; if (S.ribbon !== 'Blocks') await tap('[data-act=ribbon][data-arg=Blocks]'); await dropAt({ type }, `[data-chip=${type}]`, index()); };
+  const type = async (sel, text, ms) => {
+    if (!await point(sel)) return;
+    for (let n = 1; n <= text.length; n++) { const f = $(sel); if (!f) return; f.value = text.slice(0, n); f.dispatchEvent(new Event('input', { bubbles: true })); await wait(ms); }
+  };
+  const at = t => { const i = project().doc.blocks.findIndex(b => b.type === t); return i < 0 ? 0 : i; };
+  return { wait, glide, tap, show, block, dropAt, add, type, at };
+}
+const STEPS = [
+  ['Search the library for a header', async t => { await t.show('library'); await t.wait(300); await t.type('#lib-q', 'header', 90); await t.wait(400); await t.tap('.card[data-arg=hero]'); await t.wait(1200); }],
+  ['Drag the hero onto the page', t => t.add('hero', () => t.at('nav') + 1)],
+  ['Add a feature grid under it', t => t.add('features', () => t.at('hero') + 1)],
+  ['Add a signup form with server behaviour', t => t.add('signup', () => t.at('features') + 1)],
+  ['Move the form down, just above the footer', async t => {
+    await t.show('builder', 'edit');
+    const b = t.block('signup'); if (!b || t.at('signup') === t.at('footer') - 1) return;
+    S.sel = b.uid; render(); showBlock(b.uid); await t.wait(300);
+    await t.dropAt({ type: 'signup', uid: b.uid }, `#bk-${b.uid} [data-grab]`, t.at('footer'));
+  }],
+  ['Change the headline and watch the page follow', async t => {
+    await t.show('builder', 'edit');
+    const b = t.block('hero'); if (!b) return;
+    S.sel = b.uid; render(); showBlock(b.uid); await t.wait(400);
+    if (!S.details) await t.tap('#side .h');
+    await t.type(`#cfg-${b.uid}-headline`, HEADLINE, 50); await t.wait(400);
+    if (narrow()) await t.tap('#side .h');
+    $('#stage').scrollTop = 0; await t.wait(1000);
+  }],
+  ['Read the React code made from this page', async t => {
+    await t.show('builder', 'code'); await t.tap('[data-act=codeFile][data-arg="source/App.tsx"]');
+    for (let n = 0; n < 40; n++) { $('.code').scrollTop += 7; await t.wait(30); }
+    await t.tap('[data-act=codeFile][data-arg="source/server/signup.ts"]'); await t.wait(1800);
+  }],
+  ['Save a version to the Drive folder', async t => {
+    await t.show('builder', 'edit'); $('#stage').scrollTop = 0;
+    if (isDirty(project())) { if (!exportPromise) await t.tap('#saveBtn'); await exportPromise; }
+    await t.wait(900);
+  }],
+  ['The new version and its files are in the folder', async t => {
+    await t.show('drive'); const p = `Projects/${project().name}`;
+    for (const k of ['', 'Projects', p, p + '/versions', p + '/exports']) delete S.drive.closed[k];
+    S.drive.closed.Library = 1; render(); await t.wait(1500);
+    const f = S.files.find(x => x.path === `${p}/versions/v${project().versions.at(-1)?.n}.json`), el = f && $(`[data-act=driveFile][data-arg="${f.id}"]`);
+    if (el) { reveal(el, true); const r = el.getBoundingClientRect(); await t.glide(r.left + r.width * .4, r.top + r.height / 2); }
+    await t.wait(1800);
+  }],
+  ['Try a file outside the folder. The app blocks it', async t => { await t.show('drive'); if (S.drive.status !== 'ok') return; await t.tap('#boundary'); await t.wait(900); if ($('#refused')) { reveal($('#refused'), true); await t.wait(2600); } }],
+  ['The finished page', async t => {
+    await t.show('builder', 'preview'); S.exp = null; render(); $('#stage').scrollTop = 0; await t.wait(1200);
+    const end = $('#stage').scrollHeight - $('#stage').clientHeight;
+    if (!calm() && !D.fast) { for (let n = 1; n <= 70; n++) { $('#stage').scrollTop = end * n / 70; await t.wait(26); } await t.wait(700); for (let n = 24; n >= 0; n--) { $('#stage').scrollTop = end * n / 24; await t.wait(18); } }
+    $('#stage').scrollTop = 0;
+  }]
+];
+async function playFrom(i) {
+  if (D.run) D.run.dead = true;
+  const run = D.run = { dead: false };
+  D.status = 'running'; D.i = i; $('#cursor').hidden = false; cursorTo(cx, cy);
+  try {
+    const t = demoTools(run);
+    for (; D.i < STEPS.length; D.i++) { render(); await STEPS[D.i][1](t); if (run.dead) throw STOP; }
+    D.i = STEPS.length - 1; D.status = 'done'; D.fast = false; $('#cursor').hidden = true; render();
+  } catch (e) {
+    if (e === STOP) return;
+    console.error(e);
+    if (D.run === run) { D.status = 'paused'; D.fast = false; $('#cursor').hidden = true; render(); }
+  }
+}
+function startDemo() {
+  if (S.touched && !D.mine) D.mine = S;
+  if (D.run) D.run.dead = true;
+  if (drag) endDrag(false);
+  D.fast = false; clearTimeout(autoTimer); exportPromise = null; seed(); playFrom(0);
+}
+function pauseDemo() {
+  if (D.run) D.run.dead = true;
+  if (drag) endDrag(false);
+  D.status = 'paused'; D.fast = false; $('#cursor').hidden = true; $('#cursor').classList.remove('dn'); render();
+}
+function resumeDemo() { D.fast = false; playFrom(D.i); }
+function skipDemo() { if (drag) endDrag(false); D.fast = true; playFrom(D.i); }
+function backToMine() { if (D.run) D.run.dead = true; S = D.mine; D.mine = null; D.status = 'idle'; exportPromise = null; $('#cursor').hidden = true; }
+
+/* 16. Events */
+function takeOver(e) {
+  if (!e.isTrusted) return;
+  clearTimeout(autoTimer);
+  if (e.target.closest?.('#demobar')) return;
+  S.touched = true;
+  if (D.status === 'running') pauseDemo();
+}
+addEventListener('pointerdown', takeOver, true);
+addEventListener('keydown', e => { if (!['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) takeOver(e); }, true);
+document.addEventListener('click', e => {
+  if (blockClick) { blockClick = false; e.preventDefault(); return; }
+  const el = e.target.closest('[data-act]');
+  if (!el) { if (S.menu || (e.target.id === 'stage' && S.sel)) { S.menu = null; if (e.target.id === 'stage') S.sel = null; render(); } return; }
+  if (el.tagName === 'A') e.preventDefault();
+  if (!el.disabled) dispatch(el.dataset.act, el.dataset.arg, el);
+});
+document.addEventListener('pointerdown', e => {
+  blockClick = false;
+  if (e.button || !e.isTrusted || drag) return;
+  if (e.target.closest('[data-mark]')) { scrubbing = true; return; }
+  const chip = e.target.closest('[data-chip]'), grab = e.target.closest('[data-grab]'), bk = e.pointerType === 'mouse' && S.mode === 'edit' && !e.target.closest('.tool') && e.target.closest('.bk');
+  const uid = grab?.dataset.grab || bk?.dataset?.uid, type = chip ? chip.dataset.chip : uid && blockOf(uid)?.type;
+  if (type) armed = { type, uid, x: e.clientX, y: e.clientY, id: e.pointerId };
+});
+addEventListener('pointermove', e => {
+  if (!e.isTrusted) return;
+  if (scrubbing) { const m = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-mark]'); if (m && +m.dataset.arg !== project().pos) dispatch('scrub', m.dataset.arg); return; }
+  if (!armed || e.pointerId !== armed.id) return;
+  if (!drag && Math.hypot(e.clientX - armed.x, e.clientY - armed.y) > 7) startDrag({ type: armed.type, uid: armed.uid }, e.clientX, e.clientY);
+  if (drag) moveDrag(e.clientX, e.clientY);
+});
+addEventListener('pointerup', e => {
+  scrubbing = false;
+  if (!armed || e.pointerId !== armed.id) return;
+  armed = null;
+  if (drag) { blockClick = true; setTimeout(() => { blockClick = false; }, 60); endDrag(true); render(); }
+});
+addEventListener('pointercancel', () => { scrubbing = false; armed = null; if (drag && D.status !== 'running') endDrag(false); });
+document.addEventListener('dragstart', e => e.preventDefault());
+document.addEventListener('input', e => {
+  const el = e.target, k = el.dataset?.cfg;
+  if (k) {
+    const uid = S.sel, b = blockOf(uid); if (!b) return;
+    setCfg(uid, k, el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value);
+    const w = $(`#${el.id}-w`), n = $(`#${el.id}-n`);
+    if (w) w.innerHTML = secretWarning(blockOf(uid), k); if (n) n.textContent = el.value;
+    return render('side');
+  }
+  if (el.id === 'lib-q') { S.lib.q = el.value; $('#libGrid').innerHTML = gridHTML(); drawn.main = null; return fitShots(); }
+  if (el.id === 'find') { S.find = el.value; return e.isComposing ? undefined : render(); }
+  if (el.closest?.('#liveForm')) { S.run.values[el.name] = el.type === 'checkbox' ? el.checked : el.value; return; }
+  if (el.id === 'newName') S.dialog.name = el.value;
+});
+document.addEventListener('change', e => {
+  const { id, value, dataset } = e.target;
+  if (dataset.lock) { const p = S.projects.find(x => x.id === dataset.lock); p.locked = !!value; toast(`${p.name} is now ${value ? 'read-only' : 'editable'}`); }
+  else if (dataset.ver) { openProject(dataset.ver); restoreVersion(+value); openBuilder(); S.sel = null; toast(`${project().name} v${value} is on the canvas`); }
+  else if (id === 'lib-tag') S.lib.tag = value;
+  else if (id === 'quotaMode') { S.drive.quotaMode = value; S.drive.quota = readQuota(Date.now()); }
+  else if (id === 'pickVersion') S.lib.pick[S.lib.sel] = value;
+  else return;
+  render();
+});
+document.addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'nameForm') return dispatch(e.target.dataset.go);
+  if (e.target.id === 'talkForm') {
+    const text = $('#talk-text').value.trim();
+    if (looksLikeSecret(text)) toast('That looks like a key, so it was not saved.'); else if (text) { project().comments.push({ at: Date.now(), text }); $('#talk-text').value = ''; }
+    return render();
+  }
+  const b = project().doc.blocks.find(x => x.type === 'signup' && !x.hidden);
+  if (e.target.id === 'liveForm' && b) { submitSignup(b.cfg); drawn.main = null; render(); $('#liveForm [aria-invalid=true]')?.focus(); }
+});
+document.addEventListener('keydown', e => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(e.target.tagName), key = e.key.toLowerCase();
+  if (e.key === 'Escape' && drag) { armed = null; return endDrag(false); }
+  if (e.key === 'Escape' && S.menu) { const back = S.menu.type === 'ws' ? '#ws' : '[data-act=menu][data-arg=file]'; S.menu = null; render(); return $(back)?.focus(); }
+  if (S.menu && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); const l = $$('#menu button'), i = l.indexOf(document.activeElement); return l[(i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length].focus(); }
+  if ((e.ctrlKey || e.metaKey) && !typing && !S.dialog && (key === 'z' || key === 'y')) { e.preventDefault(); return dispatch(key === 'y' || e.shiftKey ? 'redo' : 'undo'); }
+  if (!e.target.classList?.contains('bk')) return;
+  const uid = e.target.dataset.uid;
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dispatch('sel', uid); }
+  else if (e.altKey && /^Arrow(Up|Down)$/.test(e.key)) { e.preventDefault(); dispatch(e.key === 'ArrowUp' ? 'up' : 'down', uid); }
+  else if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); dispatch('remove', uid); }
+});
+$('#dialog').addEventListener('close', () => { if (S.dialog) { S.dialog = null; render(); } const el = returnFocus && $(returnFocus); if (el) el.focus({ preventScroll: true }); });
+
+/* 17. Start. Reloads keep the work, without raw keys and without the edit timeline. */
+let autoTimer = 0;
+function savedState() {
+  const s = copyOf({ ...S, projects: S.projects.map(p => ({ ...p, doc: cleanDoc(p.doc), hist: [] })), exp: null, dialog: null, menu: null, replay: false, scan: false, toast: '', run: blankRun() });
+  s.projects.forEach(p => openHistory(p, 'Restored after reload'));
+  s.files.forEach(f => { if (f.state === 'syncing') f.state = 'synced'; });
+  if (s.drive.boundary?.busy) s.drive.boundary = null;
+  if (s.drive.rebuild?.busy) { s.drive.rebuild = null; s.catalogue = s.files.filter(f => f.item).map(f => f.item); }
+  if (looksLikeSecret(s.lib.q)) s.lib.q = '';
+  return { builder: s, uid: uidCount };
+}
+function start(data) {
+  seed();
+  const kept = data?.builder?.v === 2 && data.builder.projects?.length && data.builder.touched;
+  if (kept) { S = data.builder; uidCount = data.uid || 999; }
+  render();
+  if (!kept && !calm()) autoTimer = setTimeout(startDemo, 1500);
+  const sizes = new ResizeObserver(() => render()); sizes.observe($('#work'));
+}
+window.claude?.hot?.snapshot?.(savedState);
+window.BuilderLibrary = { get state() { return S; }, demo: D, generateFiles, buildManifest, secretCheck, looksLikeSecret, folderTotal, cleanDoc, satisfies, driveRead, aiDescription, dispatch, savedState, DRIVE_FACTS };
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>

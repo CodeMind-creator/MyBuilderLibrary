@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drive folder test</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141f30);--ink:light-dark(#142033,#edf2f7);--soft:light-dark(#4b596b,#aab8c9);--line:light-dark(#c5cdcf,#33435b);--teal:#27736a;--ok:light-dark(#1f675e,#7fd0c5);--bad:light-dark(#b3261e,#ff9d90)}
+*{box-sizing:border-box}body{margin:0 auto;max-width:760px;padding:32px 16px;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+h1{font-size:34px;line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:32px 0 8px}p{margin:0 0 12px}.soft{color:var(--soft)}
+label{display:block;font-weight:600;margin:16px 0 4px}input{width:100%;min-height:44px;padding:0 12px;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:7px}
+button{min-height:44px;padding:0 18px;margin:16px 8px 0 0;font:600 16px "Segoe UI",system-ui,sans-serif;border:0;border-radius:7px;background:var(--teal);color:#fff;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}button.plain{background:transparent;color:inherit;border:1px solid var(--line)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+li{padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}ol{list-style:none;padding:0;margin:0}.pass b{color:var(--ok)}.fail b{color:var(--bad)}
+</style></head><body>
+<h1>Drive folder test</h1>
+<p class="soft">Checks, on your real Google Drive, that the app can work only inside "My Builder Library". It creates that folder and one small test file, then puts the test file in the bin.</p>
+<label for="client">Client ID</label>
+<input id="client" autocomplete="off" spellcheck="false" placeholder="ends in .apps.googleusercontent.com">
+<p class="soft">Paste the client ID only. This page never needs the client secret.</p>
+<label for="outside">Link to any file already in your Drive</label>
+<input id="outside" autocomplete="off" spellcheck="false" placeholder="https://docs.google.com/document/d/...">
+<p class="soft">The app should be refused when it tries to read this one.</p>
+<button id="connect">Connect to Google</button><button id="run" disabled>Run the test</button><button id="leave" class="plain" disabled>Disconnect</button>
+<p id="status" role="status" style="margin-top:16px">Not connected.</p>
+<h2>Results</h2><ol id="results"><li class="soft">Nothing has run yet.</li></ol>
+<script type="module">
+import { Drive, fileIdFrom, runChecks } from './drive.mjs';
+const $ = id => document.getElementById(id), SCOPE = 'https://www.googleapis.com/auth/drive.file';
+let token = null;                                    // kept in memory only
+const drive = new Drive(() => token);
+const say = t => { $('status').textContent = t; };
+const gb = n => (Number(n) / 1024 ** 3).toFixed(2) + ' GB';
+const setConnected = on => { $('run').disabled = $('leave').disabled = !on; };
+try { $('client').value = localStorage.getItem('clientId') ?? ''; } catch {}
+const gis = new Promise((ok, no) => { const s = document.createElement('script');
+  s.src = 'https://accounts.google.com/gsi/client'; s.onload = ok; s.onerror = () => no(new Error('Could not load Google sign-in. Check your connection.')); document.head.append(s); });
+gis.catch(e => say(e.message));
+
+$('connect').onclick = () => {
+  const client_id = $('client').value.trim();
+  if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(client_id)) return say('That is not a client ID. It ends in .apps.googleusercontent.com.');
+  if (!window.google?.accounts?.oauth2) return say('Google sign-in is still loading. Try again in a moment.');
+  try { localStorage.setItem('clientId', client_id); } catch {}
+  google.accounts.oauth2.initTokenClient({ client_id, scope: SCOPE,
+    error_callback: e => say('Sign-in did not finish: ' + (e.message ?? e.type)),
+    callback: async r => {
+      if (r.error) return say('Google refused: ' + (r.error_description ?? r.error));
+      if (!google.accounts.oauth2.hasGrantedAllScopes(r, SCOPE)) return say('Drive permission was not ticked. Connect again and allow it.');
+      token = r.access_token; setConnected(true); say('Connected.');
+      try {
+        const { user, storageQuota: q } = await drive.about();
+        say('Connected as ' + (user?.emailAddress ?? 'your account') + '. Google account, all services: ' +
+          (q?.usage == null ? 'usage not provided' : gb(q.usage) + ' used' + (q.limit ? ' of ' + gb(q.limit) : ', no limit given')) + '.');
+      } catch (e) { say('Connected, but Drive answered: ' + e.message); }
+    } }).requestAccessToken();
+};
+$('run').onclick = async () => {
+  const text = $('outside').value.trim(), outside = text ? fileIdFrom(text) : null;
+  if (text && !outside) return say('That link has no file ID in it.');
+  $('run').disabled = true; $('results').replaceChildren(); say('Running.');
+  let skipped = false;
+  try {
+    const failed = await runChecks(drive, outside, (name, state, detail) => {
+      skipped ||= state === 'skip';
+      const li = document.createElement('li'), b = document.createElement('b'); li.className = state;
+      b.textContent = { pass: 'Pass', fail: 'Fail', skip: 'Skipped' }[state] + ': '; li.append(b, name, document.createElement('br'), detail);
+      $('results').append(li);
+    });
+    say(failed ? failed + ' failed. The folder limit is not proven.' : skipped ? 'Passed, but add a link to an unrelated file to complete the proof.' : 'All passed. The folder limit holds.');
+  } catch (e) { say('Stopped: ' + e.message); }
+  $('run').disabled = !token;
+};
+$('leave').onclick = () => google.accounts.oauth2.revoke(token, () => { token = null; setConnected(false); say('Disconnected. The app deleted nothing: the folder is still in your Drive.'); });
+</script></body></html>

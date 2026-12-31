@@ -1,0 +1,618 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 5 0 R 7 0 R 9 0 R 11 0 R] /Count 5 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> >> >> /Contents 4 0 R >>
+endobj
+4 0 obj
+<< /Length 5886 >>
+stream
+0.08 0.13 0.20 rg
+BT /F2 9 Tf 44 810 Td (STORAGE PLAN  /  CLAUDE BUILD BRIEF) Tj ET
+0.20 0.55 0.53 rg
+44 796 507 2 re f
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 27 Tf  44.0 770.0 Td (Storage plan) Tj ET
+0 0 0 rg
+0.20 0.55 0.53 rg
+BT /F2 11 Tf  44.0 730.0 Td (A practical roadmap for a personal block library and visual builder) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 704.8 Td (Prepared as a working brief for Claude. The goal is to establish a secure Google Drive) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 690.0 Td (storage foundation, then build toward a visual website and app composition tool.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 675.2 Td (Updated 31 December 2026. The section "Update for Claude" at the end records decisions) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 660.4 Td (and verified facts. Where it differs from the text before it, the update wins.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 640.6 Td (What I intend to build) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 615.4 Td (I want a personal platform for collecting and reusing website and app building blocks:) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 600.6 Td (template ideas, design references, UI components, plugins, and the logic behind them. A) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 585.8 Td (visual drag-and-drop builder should help assemble these pieces into websites and apps,) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 571.0 Td (covering both the frontend appearance and backend logic. I will use Claude to help) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 556.2 Td (design and build the platform and to use the library on future projects.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 541.4 Td (Google Drive will store the platformís generated content. The platform may create and) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 526.6 Td (manage folders and files inside one dedicated root folder in my Drive. It must not) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 511.8 Td (browse or manipulate anything outside that folder. Existing Drive material should enter) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 497.0 Td (the library only through an explicit import or selection flow.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 482.2 Td (The interface should take inspiration from the attached image: a project and version) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 467.4 Td (browser on the left, a large central workspace, and clear controls. Add search, tags,) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 452.6 Td (previews, and a details panel for each block.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 432.8 Td (Suggested storage design) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 407.6 Td (Use Google Drive as the file store and a small app database as the searchable catalog.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 392.8 Td (ï Google Drive stores generated projects and exports, block and module source files,) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 378.7 Td (  images and other assets, documentation and explicitly imported references, and) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 364.6 Td (  version snapshots.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 350.6 Td (ï The app database stores names, descriptions, categories, tags, framework) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 336.5 Td (  compatibility, dependencies, inputs and outputs, Drive file and folder IDs,) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 322.5 Td (  version history, timestamps, source links, license notes, and preview references.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 308.4 Td (ï Use Drive IDs as durable references. Do not depend on folder names remaining) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 294.3 Td (  unchanged.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  44.0 280.3 Td (Possible folder layout:) Tj ET
+0 0 0 rg
+0.22 0.28 0.34 rg
+BT /F1 9 Tf  52.0 266.2 Td (My Builder Library/) Tj ET
+0 0 0 rg
+0.22 0.28 0.34 rg
+BT /F1 9 Tf  52.0 252.9 Td (  Library/  Blocks/  Modules/  Plugins/  Templates/  References/) Tj ET
+0 0 0 rg
+0.22 0.28 0.34 rg
+BT /F1 9 Tf  52.0 239.6 Td (  Projects/  Project Name/  source/  assets/  exports/  versions/) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 226.3 Td (Keep the structure understandable and avoid excessive nesting. Let the catalog provide) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 211.5 Td (most of the search and organization.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 191.7 Td (Google Drive access boundary) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 166.5 Td (Show the connected Google account and exact root folder. Create the root folder during) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 151.7 Td (setup and keep generated content inside it. Googleís drive.file scope is designed for) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 136.9 Td (app-created files and files the user explicitly opens or selects; it is not unrestricted) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 122.1 Td (access to all pre-existing files in a folder. Verify current Drive API behavior and) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 107.3 Td (OAuth scopes before choosing the import design. Use an explicit picker or import flow) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 92.5 Td (for existing files; do not request broad Drive access simply to simplify browsing.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 77.7 Td (ï Provide a clear disconnect action; explain that disconnecting stops app access but) Tj ET
+0 0 0 rg
+BT /F1 8 Tf 44 32 Td (PERSONAL LIBRARY  /  STORAGE PLAN) Tj ET BT /F1 8 Tf 530 32 Td (1) Tj ET
+endstream
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 5975 >>
+stream
+0.08 0.13 0.20 rg
+BT /F2 9 Tf 44 810 Td (STORAGE PLAN  /  CLAUDE BUILD BRIEF) Tj ET
+0.20 0.55 0.53 rg
+44 796 507 2 re f
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 778.0 Td (  does not delete the Drive folder.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 763.9 Td (ï Handle expired or revoked access with a reconnect flow. Track sync state and) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 749.9 Td (  upload errors.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 735.8 Td (ï Keep API keys and credentials out of generated source files.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 721.8 Td (ï Include export and backup options so the library is not trapped in the app) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 707.7 Td (  database.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 688.6 Td (Storage usage and quota) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 663.4 Td (Show two distinct measures: \(1\) this appís folder usage, calculated from files it) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 648.6 Td (manages; and \(2\) Google account quota usage, only when Googleís authorized API response) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 633.8 Td (provides it. Do not label the folder total as remaining Drive space. Show when quota was) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 619.0 Td (last checked, a clear unavailable state, each fileís size, and warnings before large) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 604.2 Td (uploads.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 584.4 Td (Recommended build order) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 559.2 Td (ï Prove the Drive boundary: create the root folder, upload and update a test file,) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 545.2 Td (  and verify unrelated Drive content is inaccessible.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 531.1 Td (ï Build the searchable library catalog with metadata, links, previews, versions, and) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 517.1 Td (  Drive references.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 503.0 Td (ï Add project exports: save project snapshots and generated files to Drive, with a) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 488.9 Td (  manifest recording block versions.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 474.9 Td (ï Build a small visual canvas for a few frontend blocks and one framework; support) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 460.8 Td (  preview, reorder, configure, and export.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 446.8 Td (ï Add backend behavior with explicit inputs, outputs, validation, data access, and) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 432.7 Td (  events. Generate code that can be reviewed and edited.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 418.6 Td (ï Expand supported frameworks and block types after the first end-to-end path works.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 404.6 Td (Suggested first builder milestone: a React page composer that exports a project to the) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 389.8 Td (dedicated Drive folder. This validates the library, folder permissions, versioning, and) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 375.0 Td (AI workflow before backend generation and deployment.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 355.2 Td (Questions to settle with Claude) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 330.0 Td (ï Which framework and language should the first export target?) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 315.9 Td (ï Should the platform be local-first, hosted, or both?) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 301.9 Td (ï Should generated projects run inside the platform or only export to Drive?) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 287.8 Td (ï How will the app database be backed up and reconstructed from Drive manifests?) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 273.7 Td (ï How will block versions and incompatible dependencies be handled?) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 259.7 Td (ï Are reference links saved for inspiration only, or can their content be copied) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 245.6 Td (  into the library?) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  49.0 231.6 Td (ï Which metadata and file formats make selected blocks easiest to provide to Claude?) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 212.5 Td (Prompt to give Claude) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 187.3 Td (Help me plan and build a personal library and visual builder for reusable website and) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 172.5 Td (app blocks, modules, plugins, templates, and reference material. Google Drive is the) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 157.7 Td (storage place for all generated content. The app may create and manage files only within) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 142.9 Td (one dedicated root folder in my Drive. It must not browse or manipulate files outside) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 128.1 Td (that folder. Existing Drive files can be added only through explicit user selection or) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 113.3 Td (import. Use Drive file IDs as stable references. Show the connected account, root) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 98.5 Td (folder, sync status, file sizes, and account quota when the API provides it.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 83.7 Td (Build a searchable catalog with tags, previews, source links, licenses, compatibility,) Tj ET
+0 0 0 rg
+BT /F1 8 Tf 44 32 Td (PERSONAL LIBRARY  /  STORAGE PLAN) Tj ET BT /F1 8 Tf 530 32 Td (2) Tj ET
+endstream
+endobj
+7 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> >> >> /Contents 8 0 R >>
+endobj
+8 0 obj
+<< /Length 2179 >>
+stream
+0.08 0.13 0.20 rg
+BT /F2 9 Tf 44 810 Td (STORAGE PLAN  /  CLAUDE BUILD BRIEF) Tj ET
+0.20 0.55 0.53 rg
+44 796 507 2 re f
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 778.0 Td (dependencies, versions, and AI-ready descriptions. Add a visual drag-and-drop canvas for) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 763.2 Td (composing blocks, with a path toward generating frontend and backend code. Generated) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 748.4 Td (code must be inspectable and exportable; secrets must not be written into source files.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 733.6 Td (Act as an expert product manager and software architect. First propose a phased MVP,) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 718.8 Td (data model, Drive permission and OAuth approach, sync and backup strategy, and key) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 704.0 Td (risks. Verify current Google Drive API behavior and OAuth scope implications using) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 689.2 Td (official documentation before recommending permissions. Start with the narrowest access) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 674.4 Td (that can meet the requirements. Recommend the first small end-to-end feature to build,) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 659.6 Td (including acceptance criteria. Flag assumptions and decisions I need to make rather than) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 644.8 Td (silently choosing them.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 625.0 Td (Key implementation point) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 599.8 Td (The one-folder boundary is a product requirement. The exact OAuth scopes and import) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 585.0 Td (behavior are implementation details Claude should verify against Googleís current) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 570.2 Td (documentation. Validate access controls early, before building the visual editor.) Tj ET
+0 0 0 rg
+BT /F1 8 Tf 44 32 Td (PERSONAL LIBRARY  /  STORAGE PLAN) Tj ET BT /F1 8 Tf 530 32 Td (3) Tj ET
+endstream
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> >> >> /Contents 10 0 R >>
+endobj
+10 0 obj
+<< /Length 6481 >>
+stream
+0.08 0.13 0.20 rg
+BT /F2 9 Tf 44 810 Td (STORAGE PLAN  /  CLAUDE BUILD BRIEF) Tj ET
+0.20 0.55 0.53 rg
+44 796 507 2 re f
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 773.0 Td (Update for Claude: 31 December 2026) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 747.8 Td (Read this section first. It records what has been decided, what Googleís documentation) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 733.0 Td (says, and what to do next.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 713.2 Td (Decided) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 688.0 Td (This app is only for me. Do not add accounts, sharing, or other multi-user) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 688.0 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 673.9 Td (features.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 659.9 Td (Use Googleís Personal project type. It works only for the Google account that) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 659.9 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 645.8 Td (created it, needs no app verification, and has no 7-day sign-in expiry. It cannot) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 631.8 Td (be changed later, and an existing External or Internal project cannot be switched) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 617.7 Td (to it.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 603.6 Td (Layout follows my Autodesk Fusion screenshot: project and version list on the) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 603.6 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 589.6 Td (left, tabs and an icon ribbon on top, a large canvas with a floating block tree,) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 575.5 Td (and an edit-history timeline along the bottom. Use original icons and branding.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 556.5 Td (Built so far) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 531.3 Td (A clickable mockup with a self-running demo. Google Drive is simulated in it, and) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 531.3 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 517.2 Td (its generated React code has not been compiled. It is private to my account:) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 503.1 Td (https://claude.ai/artifact/6o5KSeSmgV7LZP1kv4YPDU) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 489.1 Td (A small local page, drive-test, that checks the one-folder limit on my real Drive.) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 489.1 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 475.0 Td (Its 7 automated tests pass against a simulated Drive. It has NOT yet been run) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 461.0 Td (against a real Google account.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 441.9 Td (What Googleís documentation says) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 416.7 Td (drive.file access is per file. Google does not enforce the one-folder rule, so the) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 416.7 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 402.6 Td (app must: before each read or change, follow the fileís parents up to the stored) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 388.6 Td (root folder ID, and refuse if they do not lead there.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 374.5 Td (Import by picking files, not folders. Google does not document whether picking a) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 374.5 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 360.5 Td (folder gives access to the files inside it.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 346.4 Td (Drive has no folder-size field. Add up the sizes of the files.) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 346.4 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 332.3 Td (Account quota covers all Google services, and its limit can be missing even when) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 332.3 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 318.3 Td (usage is given.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 304.2 Td (Browser sign-in gives no refresh token, so reconnecting needs a click. Background) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 304.2 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 290.2 Td (sync would need a backend.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 276.1 Td (Use resumable upload above 5 MB. Save important versions as separate files,) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 276.1 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 262.0 Td (because Driveís own revisions are typically removed after 30 days.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 248.0 Td (Keep manifest.json as the main record. Drive app properties \(30 per app per file,) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 248.0 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 233.9 Td (124 bytes each\) can hold block IDs and versions as a rebuild index.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 219.9 Td (Not confirmed: that files stay in Drive after the app is disconnected, and that) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 219.9 Td (ï) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 205.8 Td (reconnecting restores access to files picked earlier. Test both.) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 186.7 Td (Google setup: I do this part) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 161.5 Td (Open the Personal mode setup page, signed in to the Google account whose Drive) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 161.5 Td (1.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 147.5 Td (will be used: https://console.cloud.google.com/auth/overview/personal) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 133.4 Td (Create a new project and choose Web application.) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 133.4 Td (2.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 119.4 Td (Add http://localhost:5173 under Authorized JavaScript origins. If that field is) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 119.4 Td (3.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 105.3 Td (not shown, add it afterwards at https://console.cloud.google.com/auth/clients) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 91.2 Td (Accept the terms, continue, and copy the client ID. The test does not need the) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 91.2 Td (4.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 77.2 Td (client secret. Never put the secret in this document, a chat, or source code.) Tj ET
+0 0 0 rg
+BT /F1 8 Tf 44 32 Td (PERSONAL LIBRARY  /  STORAGE PLAN) Tj ET BT /F1 8 Tf 530 32 Td (4) Tj ET
+endstream
+endobj
+11 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >> /F2 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >> >> >> /Contents 12 0 R >>
+endobj
+12 0 obj
+<< /Length 2763 >>
+stream
+0.08 0.13 0.20 rg
+BT /F2 9 Tf 44 810 Td (STORAGE PLAN  /  CLAUDE BUILD BRIEF) Tj ET
+0.20 0.55 0.53 rg
+44 796 507 2 re f
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 778.0 Td (With the same project selected, turn on the Google Drive API:) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 778.0 Td (5.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 763.9 Td (https://console.cloud.google.com/apis/library/drive.googleapis.com) Tj ET
+0 0 0 rg
+0.08 0.13 0.20 rg
+BT /F2 15 Tf  44.0 744.9 Td (Next step: prove the folder limit) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 719.7 Td (Start the test with "node drive-test/server.mjs", open http://localhost:5173 in a normal) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 704.9 Td (browser, paste the client ID and a link to an unrelated Drive file, then connect and) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 690.1 Td (run. If the drive-test files are not available, rebuild the page from these acceptance) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 675.3 Td (criteria:) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 660.5 Td (It requests only the drive.file scope and keeps the access token in memory.) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 660.5 Td (1.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 646.4 Td (It creates one root folder, "My Builder Library", and finds it again by an app) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 646.4 Td (2.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 632.4 Td (property, not by name.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 618.3 Td (It creates a test file in the root, updates it, and the file ID stays the same.) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 618.3 Td (3.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 604.2 Td (Every file the app can list is inside the root folder.) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 604.2 Td (4.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 590.2 Td (Creating a file outside the root is refused.) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 590.2 Td (5.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 576.1 Td (Reading the unrelated file is refused. If no link is given, this is reported as) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 576.1 Td (6.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 562.1 Td (skipped, never as passed.) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 9.5 Tf  62.0 548.0 Td (The test file is moved to the bin at the end. The root folder stays.) Tj ET
+0 0 0 rg
+BT /F1 9.5 Tf 49 548.0 Td (7.) Tj ET
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 533.9 Td (Do not build further until every check passes on the real account. Then build the) Tj ET
+0 0 0 rg
+0.16 0.20 0.25 rg
+BT /F1 10 Tf  44.0 519.1 Td (searchable library catalog, saved to that folder.) Tj ET
+0 0 0 rg
+BT /F1 8 Tf 44 32 Td (PERSONAL LIBRARY  /  STORAGE PLAN) Tj ET BT /F1 8 Tf 530 32 Td (5) Tj ET
+endstream
+endobj
+xref
+0 13
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000146 00000 n 
+0000000439 00000 n 
+0000006377 00000 n 
+0000006670 00000 n 
+0000012697 00000 n 
+0000012990 00000 n 
+0000015221 00000 n 
+0000015515 00000 n 
+0000022049 00000 n 
+0000022344 00000 n 
+trailer
+<< /Size 13 /Root 1 0 R >>
+startxref
+25160
+%%EOF
